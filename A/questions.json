@@ -1,0 +1,387 @@
+{
+  "grammar_slime_01": {
+    "zone": "grammar",
+    "type": "error_id",
+    "monsterName": "Slime of Tenses",
+    "spriteType": "slime",
+    "question": "She [A] go to the market [B] yesterday [C] with her [D] best friend.",
+    "choices": ["A", "B", "C", "D"],
+    "answer": "A",
+    "grimoire": {
+      "id": "g1",
+      "title": "Past Simple Tense",
+      "keyword": "yesterday, last..., ago",
+      "formula": "S + V.2 (go → went)",
+      "note": "เจอคำบอกเวลาในอดีต กริยาต้องเปลี่ยนเป็นช่อง 2 เสมอ ดังนั้น go ต้องแก้เป็น went"
+    }
+  },
+  "grammar_goblin_02": {
+    "zone": "grammar",
+    "type": "error_id",
+    "monsterName": "Goblin of Agreement",
+    "spriteType": "goblin",
+    "question": "Each of [A] the students [B] have to [C] submit the report [D] before Friday.",
+    "choices": ["A", "B", "C", "D"],
+    "answer": "B",
+    "grimoire": {
+      "id": "g2",
+      "title": "Subject-Verb Agreement (Each of)",
+      "keyword": "Each of / Every one of / Neither of",
+      "formula": "Each of + N.พหูพจน์ + V.เอกพจน์ (has)",
+      "note": "ประธานหลักคือ Each (เอกพจน์) ไม่ใช่ students กริยาจึงต้องใช้ has แทน have"
+    }
+  },
+  "grammar_bat_03": {
+    "zone": "grammar",
+    "type": "mcq",
+    "monsterName": "Bat of Prepositions",
+    "spriteType": "bat",
+    "question": "Our English exam will start ___ 9:00 a.m. ___ Monday morning.",
+    "choices": ["in / on", "at / on", "at / in", "on / at"],
+    "answer": "at / on",
+    "grimoire": {
+      "id": "g3",
+      "title": "Prepositions of Time (in / on / at)",
+      "keyword": "เวลาเป๊ะ / วัน / เดือน-ปี",
+      "formula": "at + เวลา • on + วัน/วันที่ • in + เดือน/ปี",
+      "note": "9:00 a.m. เป็นเวลาเฉพาะใช้ at ส่วน Monday morning มีชื่อวันใช้ on"
+    }
+  },
+  "grammar_wolf_04": {
+    "zone": "grammar",
+    "type": "mcq",
+    "monsterName": "Wolf of Conditionals",
+    "spriteType": "wolf",
+    "question": "If I ___ more time last night, I would have reviewed all the grammar notes.",
+    "choices": ["have", "had", "had had", "would have"],
+    "answer": "had had",
+    "grimoire": {
+      "id": "g4",
+      "title": "If-Clause Type 3 (อดีตที่แก้ไม่ได้)",
+      "keyword": "last night + would have + V.3",
+      "formula": "If + S + had + V.3, S + would have + V.3",
+      "note": "โครงสร้างคู่กับ would have reviewed คือ Past Perfect ดังนั้น have จึงต้องเป็น had had"
+    }
+  },
+  "grammar_ent_05": {
+    "zone": "grammar",
+    "type": "mcq",
+    "monsterName": "Guardian of Passive",
+    "spriteType": "golem",
+    "question": "This ancient library ___ by a wise scholar over two hundred years ago.",
+    "choices": ["built", "was built", "is built", "has built"],
+    "answer": "was built",
+    "grimoire": {
+      "id": "g5",
+      "title": "Passive Voice (Past Simple)",
+      "keyword": "by + ผู้กระทำ, ...ago",
+      "formula": "S + was/were + V.3",
+      "note": "ห้องสมุดไม่ได้สร้างตัวเอง แต่ถูกสร้าง (Passive) และเกิดเมื่อ 200 ปีก่อน จึงใช้ was built"
+    }
+  },
+  "function_elder_01": {
+    "zone": "function",
+    "type": "dialogue",
+    "monsterName": "Village Elder",
+    "spriteType": "npc_elder",
+    "question": "A: Would you mind turning down the music a bit? I'm studying.\nB: ___",
+    "choices": [
+      "Yes, I do.",
+      "Not at all. I'll lower it right away.",
+      "Yes, please do it.",
+      "You're welcome."
+    ],
+    "answer": "Not at all. I'll lower it right away.",
+    "grimoire": {
+      "id": "f1",
+      "title": "ตอบรับคำขอร้อง (Would you mind...?)",
+      "keyword": "Would you mind + V.ing?",
+      "formula": "ไม่รังเกียจ/ทำให้ได้ = Not at all. / Of course not.",
+      "note": "Would you mind แปลว่า 'คุณจะรังเกียจไหม' ถ้าจะตอบตกลงช่วย ต้องตอบเชิงปฏิเสธว่า 'ไม่เลย' (Not at all)"
+    }
+  },
+  "function_bard_02": {
+    "zone": "function",
+    "type": "dialogue",
+    "monsterName": "Campfire Bard",
+    "spriteType": "npc_bard",
+    "question": "A: I'm really nervous about the English test tomorrow.\nB: ___",
+    "choices": [
+      "Never mind. It was broken.",
+      "Take it easy. You've prepared so well!",
+      "Help yourself to the cake.",
+      "It serves you right."
+    ],
+    "answer": "Take it easy. You've prepared so well!",
+    "grimoire": {
+      "id": "f2",
+      "title": "การให้กำลังใจ (Encouraging)",
+      "keyword": "nervous, worried, stressed",
+      "formula": "Take it easy. / Don't worry. / You've got this!",
+      "note": "เมื่อเพื่อนกังวล ให้ใช้สำนวนปลอบใจ ส่วน Never mind ใช้ตอบคำขอโทษ และ Help yourself ใช้เชิญทานอาหาร"
+    }
+  },
+  "function_merchant_03": {
+    "zone": "function",
+    "type": "dialogue",
+    "monsterName": "Potion Merchant",
+    "spriteType": "npc_merchant",
+    "question": "Customer: How much is this healing potion?\nMerchant: It's 50 gold coins. ___\nCustomer: I'll take two, please.",
+    "choices": [
+      "What a pity!",
+      "How many would you like?",
+      "Long time no see.",
+      "Could you repeat that?"
+    ],
+    "answer": "How many would you like?",
+    "grimoire": {
+      "id": "f3",
+      "title": "การซื้อขาย (Shopping Dialogue)",
+      "keyword": "I'll take two, please.",
+      "formula": "ถามจำนวน = How many + N.นับได้พหูพจน์",
+      "note": "ดูคำตอบถัดไป 'I'll take two' เป็นจำนวนชิ้น แสดงว่าประโยคก่อนหน้าต้องถามจำนวน"
+    }
+  },
+  "function_traveler_04": {
+    "zone": "function",
+    "type": "dialogue",
+    "monsterName": "Lost Traveler",
+    "spriteType": "npc_traveler",
+    "question": "Traveler: I'm so sorry I stepped on your backpack!\nYou: ___",
+    "choices": [
+      "That's alright. No harm done.",
+      "Congratulations!",
+      "My pleasure to meet you.",
+      "You'd better see a doctor."
+    ],
+    "answer": "That's alright. No harm done.",
+    "grimoire": {
+      "id": "f4",
+      "title": "การตอบรับคำขอโทษ (Responding to Apologies)",
+      "keyword": "I'm so sorry / Excuse me",
+      "formula": "That's alright. / No problem. / Never mind.",
+      "note": "เวลาตอบรับคำขอโทษ ใช้ That's alright / No harm done (ไม่เป็นไร ไม่มีอะไรเสียหาย)"
+    }
+  },
+  "function_guide_05": {
+    "zone": "function",
+    "type": "dialogue",
+    "monsterName": "Campfire Guide",
+    "spriteType": "npc_guide",
+    "question": "A: Could you tell me how to get to the Ancient Library?\nB: ___",
+    "choices": [
+      "It's very expensive.",
+      "Go straight east and follow the torch path.",
+      "I think it will rain soon.",
+      "Yes, I have a library card."
+    ],
+    "answer": "Go straight east and follow the torch path.",
+    "grimoire": {
+      "id": "f5",
+      "title": "การบอกทาง (Giving Directions)",
+      "keyword": "how to get to / where is the...?",
+      "formula": "Go straight / Turn left-right / Walk past...",
+      "note": "ถามวิธีเดินทาง (how to get to) ต้องตอบด้วยการบอกทิศทางและเส้นทางที่ชัดเจน"
+    }
+  },
+  "reading_ghost_01": {
+    "zone": "reading",
+    "type": "reading",
+    "monsterName": "Ghost Librarian",
+    "spriteType": "ghost",
+    "passage": "\"Regular breaks during study sessions actually boost memory retention. Research shows that studying in 25-minute blocks with 5-minute rests helps students recall facts better than cramming for three hours straight.\"",
+    "question": "What is the main idea of this passage?",
+    "choices": [
+      "Studying for three hours straight is the best method.",
+      "Short, scheduled breaks improve how well students remember.",
+      "Memory retention cannot be improved by any technique.",
+      "Students should only study for 5 minutes a day."
+    ],
+    "answer": "Short, scheduled breaks improve how well students remember.",
+    "grimoire": {
+      "id": "r1",
+      "title": "การหาใจความสำคัญ (Main Idea)",
+      "keyword": "main idea, mostly about, best title",
+      "formula": "ดูประโยคแรก (Topic Sentence) + คำที่ซ้ำบ่อย",
+      "note": "ประโยคแรกบอกชัดเจนว่า การพักเป็นระยะช่วยเพิ่มความจำ (boost memory retention)"
+    }
+  },
+  "reading_owl_02": {
+    "zone": "reading",
+    "type": "reading",
+    "monsterName": "Owl Scholar",
+    "spriteType": "owl",
+    "passage": "\"The ancient observatory on the hill remained abandoned for decades. Although vines covered its walls and dust coated the brass telescope, villagers still believed its star charts held secrets of the seasons.\"",
+    "question": "What does the word 'abandoned' most closely mean?",
+    "choices": [
+      "Crowded with tourists",
+      "Left empty and unused",
+      "Recently painted",
+      "Very expensive"
+    ],
+    "answer": "Left empty and unused",
+    "grimoire": {
+      "id": "r2",
+      "title": "เดาคำศัพท์จากบริบท (Vocab in Context)",
+      "keyword": "closest meaning, refers to",
+      "formula": "ดู Context Clue รอบข้าง เช่น vines, dust",
+      "note": "สังเกตคำใบ้ 'เถาวัลย์คลุมกำแพงและฝุ่นเกาะ' แปลว่าสถานที่นั้นถูกทิ้งร้าง (Left empty and unused)"
+    }
+  },
+  "reading_inkgolem_03": {
+    "zone": "reading",
+    "type": "reading",
+    "monsterName": "Ink Golem",
+    "spriteType": "golem",
+    "passage": "\"Library Notice: All borrowed spellbooks must be returned within 14 days. A late fee of 5 coins per day will apply unless the borrower renews them online before the due date.\"",
+    "question": "How can a borrower avoid paying the late fee?",
+    "choices": [
+      "By paying 14 coins in advance",
+      "By returning the book after 30 days",
+      "By renewing the book online before it is due",
+      "By never borrowing spellbooks again"
+    ],
+    "answer": "By renewing the book online before it is due",
+    "grimoire": {
+      "id": "r3",
+      "title": "คำถามรายละเอียด & เงื่อนไข (Scanning)",
+      "keyword": "unless = ถ้าไม่... (เงื่อนไขยกเว้น)",
+      "formula": "หา Keyword ในโจทย์แล้วสแกนคำเหมือนในบทความ",
+      "note": "คำว่า unless บอกข้อยกเว้น: จะมีค่าปรับ ยกเว้น (unless) ผู้ยืมต่ออายุออนไลน์ก่อนครบกำหนด"
+    }
+  },
+  "reading_scroll_04": {
+    "zone": "reading",
+    "type": "reading",
+    "monsterName": "Scroll Bat",
+    "spriteType": "bat",
+    "passage": "\"Maya always carries a small blue notebook wherever she goes. Whenever she hears an unfamiliar English idiom, she writes it down along with an example sentence. Because of this habit, her speaking sounds remarkably natural.\"",
+    "question": "In the last sentence, what does 'this habit' refer to?",
+    "choices": [
+      "Carrying a large backpack to school",
+      "Recording new idioms with example sentences",
+      "Listening to music while sleeping",
+      "Speaking only to native speakers"
+    ],
+    "answer": "Recording new idioms with example sentences",
+    "grimoire": {
+      "id": "r4",
+      "title": "การหาคำอ้างอิง (Pronoun Reference)",
+      "keyword": "this / it / they / these + N. refers to",
+      "formula": "ย้อนกลับไปอ่านประโยคก่อนหน้า 1 ประโยคเสมอ",
+      "note": "this habit อ้างถึงพฤติกรรมในประโยคก่อนหน้า คือการจดสำนวนใหม่พร้อมตัวอย่างประโยค"
+    }
+  },
+  "reading_tome_05": {
+    "zone": "reading",
+    "type": "reading",
+    "monsterName": "Tome Keeper",
+    "spriteType": "slime",
+    "passage": "\"Even though the northern forest was foggy and dark, Leo smiled as he checked his lantern. He had packed an extra oil flask and a detailed map drawn by the village elder.\"",
+    "question": "What can we infer about Leo?",
+    "choices": [
+      "He forgot his supplies at home.",
+      "He is terrified of the dark and runs away.",
+      "He is well-prepared and calm.",
+      "He has never heard of the village elder."
+    ],
+    "answer": "He is well-prepared and calm.",
+    "grimoire": {
+      "id": "r5",
+      "title": "การอนุมาน (Inference)",
+      "keyword": "infer, imply, conclude, suggest",
+      "formula": "หลักฐานในเรื่อง + ตรรกะ (อย่ามโนเกินเรื่อง)",
+      "note": "เขายิ้ม (smiled = ใจเย็น) และเตรียมน้ำมันสำรองกับแผนที่ไว้พร้อม (well-prepared)"
+    }
+  },
+  "writing_bridge_01": {
+    "zone": "writing",
+    "type": "bridge",
+    "monsterName": "Bridge Gap #1 (Connector)",
+    "spriteType": "bridge_sign",
+    "question": "___ it was raining heavily, the adventurers crossed the valley safely.",
+    "choices": ["Because", "Although", "Therefore", "Despite"],
+    "answer": "Although",
+    "grimoire": {
+      "id": "w1",
+      "title": "คำเชื่อมขัดแย้ง (Although vs Despite)",
+      "keyword": "ฝนตกหนัก ↔ ข้ามหุบเขาได้อย่างปลอดภัย",
+      "formula": "Although + S + V  |  Despite + N./V.ing",
+      "note": "ใจความขัดแย้งกัน และหลังช่องว่างเป็นประโยค (it was raining) จึงต้องใช้ Although ไม่ใช่ Despite"
+    }
+  },
+  "writing_bridge_02": {
+    "zone": "writing",
+    "type": "bridge",
+    "monsterName": "Bridge Gap #2 (Order)",
+    "spriteType": "bridge_sign",
+    "question": "Which sentence has the CORRECT word order?",
+    "choices": [
+      "Never I have seen such a bright tower.",
+      "I have never seen such a bright tower.",
+      "I never seen have such a bright tower.",
+      "Such a bright tower seen I have never."
+    ],
+    "answer": "I have never seen such a bright tower.",
+    "grimoire": {
+      "id": "w2",
+      "title": "ตำแหน่ง Adverb of Frequency",
+      "keyword": "never, always, often, usually",
+      "formula": "S + have/has + never + V.3",
+      "note": "Adverb ความถี่ (never) ต้องวางคั่นกลางระหว่างกริยาช่วย (have) กับกริยาแท้ (seen)"
+    }
+  },
+  "writing_bridge_03": {
+    "zone": "writing",
+    "type": "bridge",
+    "monsterName": "Bridge Gap #3 (Parallelism)",
+    "spriteType": "bridge_sign",
+    "question": "To pass the final trial, you should read carefully, practice daily, and ___.",
+    "choices": [
+      "sleeping early",
+      "to sleep early",
+      "sleep early",
+      "slept early"
+    ],
+    "answer": "sleep early",
+    "grimoire": {
+      "id": "w3",
+      "title": "โครงสร้างคู่ขนาน (Parallel Structure)",
+      "keyword": "A, B, and C (เชื่อมด้วย and / or / but)",
+      "formula": "V.1, V.1, and V.1 (รูปคำต้องเหมือนกัน)",
+      "note": "หน้า and ใช้ read (V.1) และ practice (V.1) ดังนั้นหลัง and ต้องใช้ sleep (V.1) ให้ขนานกัน"
+    }
+  },
+  "writing_bridge_04": {
+    "zone": "writing",
+    "type": "bridge",
+    "monsterName": "Bridge Gap #4 (Punctuation)",
+    "spriteType": "bridge_sign",
+    "question": "Choose the best transition word:\n\"She reviewed her Mistake Grimoire every evening; ___, her exam score rose to 78/80.\"",
+    "choices": ["however", "therefore", "otherwise", "meanwhile"],
+    "answer": "therefore",
+    "grimoire": {
+      "id": "w4",
+      "title": "คำเชื่อมเหตุและผล (Transition Words)",
+      "keyword": "; ___ , (หลัง semicolon ตามด้วย comma)",
+      "formula": "เหตุ ; therefore, ผล (ดังนั้น)",
+      "note": "ทบทวนสมุดทุกเย็น → คะแนนขึ้นเป็น 78/80 เป็นความสัมพันธ์แบบเหตุ-ผล ใช้ therefore"
+    }
+  },
+  "writing_boss_05": {
+    "zone": "writing",
+    "type": "error_id",
+    "monsterName": "Tower Boss: Syntax Dragon",
+    "spriteType": "boss",
+    "question": "Not only [A] did the hero solve the puzzle, [B] but she also [C] repairing the [D] ancient bridge.",
+    "choices": ["A", "B", "C", "D"],
+    "answer": "C",
+    "grimoire": {
+      "id": "w5",
+      "title": "Not only ... but also ...",
+      "keyword": "Not only + did + S + V (Past Simple)",
+      "formula": "เชื่อม Tense เดียวกัน: solved ↔ repaired",
+      "note": "ประโยคหน้าเป็นอดีต (did solve) ส่วนหลัง but she also จึงต้องเป็นกริยาช่อง 2 คือ repaired ไม่ใช่ repairing"
+    }
+  }
+}

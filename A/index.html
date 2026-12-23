@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Exam Quest RPG — เกมตะลุยข้อสอบภาษาอังกฤษ 4 โซน</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Overlay -->
+    <div class="hud-overlay">
+      <!-- Top Left: Zone, Score, Timer, Progress -->
+      <div class="hud-top-left">
+        <div class="pixel-box hud-card">
+          <div class="zone-row">
+            <span id="hud-zone" class="zone-badge">🔥 หมู่บ้านแคมป์ไฟ</span>
+            <span id="hud-score" class="score-pill">0/80</span>
+          </div>
+          <div class="timer-row">
+            <span id="hud-timer" class="timer-label">00:00 / 05:00</span>
+            <div class="progress-track">
+              <div id="hud-progress" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="quest-mini">
+            <span class="zone-chip" data-warp="function" id="chip-function">🏕️ Func 0/5</span>
+            <span class="zone-chip" data-warp="grammar" id="chip-grammar">🌲 Gram 0/5</span>
+            <span class="zone-chip" data-warp="reading" id="chip-reading">📚 Read 0/5</span>
+            <span class="zone-chip" data-warp="writing" id="chip-writing">🌉 Writ 0/5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Room Sync, Grimoire, Sound, Minimap -->
+      <div class="hud-top-right">
+        <div class="hud-actions">
+          <button id="btn-sync" class="pixel-box room-chip" title="เปิดหน้าจอมือถือ / สแกน QR Code">
+            <span id="sync-dot" class="status-dot"></span>
+            <span id="hud-room-code">EXAM-402</span>
+            <span>📱</span>
+          </button>
+          <button id="btn-grimoire" class="pixel-btn gold" title="เปิดสมุด Mistake Grimoire (G)">
+            📖 สมุดจด
+            <span id="grimoire-badge" class="badge-count hidden">0</span>
+          </button>
+          <button id="btn-sound" class="pixel-btn" title="เปิด/ปิดเสียง">🔊</button>
+          <button id="btn-reset" class="pixel-btn" title="เริ่มรอบใหม่">↻</button>
+        </div>
+        <div class="pixel-box minimap-wrap">
+          <canvas id="minimap-canvas" width="160" height="120"></canvas>
+          <div class="minimap-legend">คลิกชื่อโซนมุมซ้ายบนเพื่อวาร์ปได้</div>
+        </div>
+      </div>
+
+      <!-- Bottom Hints & Interact Prompt -->
+      <div class="hud-bottom">
+        <button id="interact-prompt" class="interact-prompt hidden">
+          กด [E / Space] เพื่อคุย / ท้าสู้
+        </button>
+        <div class="control-hint">
+          WASD / ลูกศร เดิน • คลิกพื้น/มอนสเตอร์ได้ • [E/Space] คุย-สู้ • [G] สมุด Grimoire • [1–4] ตอบ
+        </div>
+      </div>
+
+      <!-- Touch Controls for Mobile Play -->
+      <div class="touch-controls">
+        <div class="dpad">
+          <div></div>
+          <button data-dir="up">▲</button>
+          <div></div>
+          <button data-dir="left">◀</button>
+          <div></div>
+          <button data-dir="right">▶</button>
+          <div></div>
+          <button data-dir="down">▼</button>
+          <div></div>
+        </div>
+        <div class="action-pad">
+          <button id="btn-touch-action">E</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toasts -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Start Modal -->
+    <div id="start-modal" class="modal-backdrop">
+      <div class="pixel-box start-card">
+        <h1 class="start-title">EXAM QUEST RPG</h1>
+        <p class="start-subtitle">เกมตะลุยข้อสอบภาษาอังกฤษ 4 โซน + สมุด Mistake Grimoire แบบ Real-time บนมือถือ</p>
+        <div class="hero-showcase">
+          <img id="start-hero-img" alt="Hero" />
+          <div style="text-align:left;font-size:13px;line-height:1.6;">
+            <div>🎯 เก็บคะแนนให้ครบ <strong>80 คะแนน</strong> (20 ข้อ)</div>
+            <div>⏱️ เวลาสอบจำลอง <strong>05:00 นาที</strong></div>
+            <div>📱 ตอบผิดเมื่อไหร่ <strong>สูตรเฉลยเด้งเข้ามือถือทันที!</strong></div>
+          </div>
+        </div>
+        <div class="zone-overview">
+          <div><strong>🔥 กลาง — หมู่บ้านแคมป์ไฟ</strong><br />Function (บทสนทนา 5 ข้อ)</div>
+          <div><strong>🌲 เหนือ — ป่าไวยากรณ์</strong><br />Grammar (Tenses/Error 5 ข้อ)</div>
+          <div><strong>📚 ตะวันออก — หอสมุดโบราณ</strong><br />Reading (บทความ 5 ข้อ)</div>
+          <div><strong>🌉 ตะวันตก — สะพานขาด &amp; หอคอย</strong><br />Writing (ซ่อมสะพาน + บอส 5 ข้อ)</div>
+        </div>
+        <div class="room-setup-row">
+          <label for="start-room-input" style="font-size:13px;font-weight:700;">รหัสห้องจอรอง (มือถือ):</label>
+          <input id="start-room-input" class="room-input" maxlength="16" value="EXAM-402" />
+          <button id="btn-random-room" class="pixel-btn" type="button">🎲 สุ่ม</button>
+        </div>
+        <button id="btn-start-game" class="pixel-btn gold" style="font-size:16px;padding:10px 26px;">
+          ▶ เริ่มการผจญภัย
+        </button>
+      </div>
+    </div>
+
+    <!-- Question Dialog Modal -->
+    <div id="question-modal" class="modal-backdrop hidden">
+      <div class="pixel-box question-card">
+        <div class="dialog-header">
+          <div class="dialog-sprite-box">
+            <img id="q-sprite" alt="" />
+          </div>
+          <div class="dialog-meta">
+            <div class="dialog-tags">
+              <span id="q-zone-tag" class="tag grammar">GRAMMAR</span>
+              <span id="q-type-tag" class="tag type">ERROR ID</span>
+            </div>
+            <h3 id="q-monster-name" class="dialog-monster-name">Slime of Tenses</h3>
+          </div>
+          <button id="btn-close-question" class="pixel-btn" title="ปิด (Esc)">✕</button>
+        </div>
+
+        <div id="q-passage" class="passage-box hidden"></div>
+        <p id="q-text" class="question-text"></p>
+        <div id="q-choices" class="choices-grid"></div>
+
+        <div id="q-feedback" class="feedback-box hidden">
+          <div id="fb-title" class="feedback-title"></div>
+          <div id="fb-body"></div>
+        </div>
+
+        <div class="dialog-footer">
+          <button id="btn-q-continue" class="pixel-btn green hidden">ดำเนินการต่อ ↵</button>
+          <button id="btn-q-retry" class="pixel-btn gold hidden">ลองตอบใหม่อีกครั้ง ↻</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded Mistake Grimoire Modal -->
+    <div id="grimoire-modal" class="modal-backdrop hidden">
+      <div class="grimoire-card">
+        <div class="grimoire-header">
+          <h2>📖 Mistake Grimoire — สมุดจดข้อที่ตอบผิด</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="btn-open-mobile-tab" class="pixel-btn gold" style="font-size:12px;">
+              📱 เปิดโหมดมือถือ
+            </button>
+            <button id="btn-close-grimoire" class="pixel-btn" style="font-size:12px;">✕ ปิด</button>
+          </div>
+        </div>
+        <div class="grimoire-tabs">
+          <button class="gtab active" data-tab="all">ทั้งหมด</button>
+          <button class="gtab" data-tab="function">🔥 Function</button>
+          <button class="gtab" data-tab="grammar">🌲 Grammar</button>
+          <button class="gtab" data-tab="reading">📚 Reading</button>
+          <button class="gtab" data-tab="writing">🌉 Writing</button>
+        </div>
+        <div id="grimoire-body" class="grimoire-body"></div>
+      </div>
+    </div>
+
+    <!-- QR Code & Mobile Sync Modal -->
+    <div id="qr-modal" class="modal-backdrop hidden">
+      <div class="pixel-box qr-card">
+        <h3 style="margin:0 0 6px;color:#fde68a;">📱 เชื่อมต่อจอรอง (มือถือ) Real-time</h3>
+        <p style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">
+          สแกน QR Code หรือเปิดลิงก์นี้บนมือถือ (Wi-Fi เดียวกัน)<br />
+          พอคอมตอบผิด การ์ดสูตรเฉลยจะเด้งเข้ามือถือทันที!
+        </p>
+        <div id="qr-room-code" class="room-code-big">EXAM-402</div>
+        <div>
+          <div id="qr-svg-wrap" class="qr-frame"></div>
+        </div>
+        <div id="qr-listener-status" style="font-size:12px;color:#6ee7b7;margin-bottom:6px;">
+          กำลังตรวจสอบการเชื่อมต่อ...
+        </div>
+        <div class="url-copy-row">
+          <input id="qr-url-input" class="url-input" readonly />
+          <button id="btn-copy-url" class="pixel-btn gold">คัดลอก</button>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+          <button id="btn-launch-companion" class="pixel-btn green">
+            ↗ เปิดหน้าจอมือถือจำลอง (แท็บใหม่)
+          </button>
+          <button id="btn-close-qr" class="pixel-btn">ปิด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End / Summary Modal -->
+    <div id="end-modal" class="modal-backdrop hidden">
+      <div class="pixel-box start-card">
+        <h2 id="end-title" class="start-title" style="font-size:24px;">ภารกิจเสร็จสมบูรณ์!</h2>
+        <p id="end-subtitle" class="start-subtitle"></p>
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div id="end-score" class="stat-val">0/80</div>
+            <div class="stat-lbl">คะแนนรวม</div>
+          </div>
+          <div class="stat-box">
+            <div id="end-time" class="stat-val">00:00</div>
+            <div class="stat-lbl">เวลาที่ใช้</div>
+          </div>
+          <div class="stat-box">
+            <div id="end-mistakes" class="stat-val">0</div>
+            <div class="stat-lbl">สูตรใน Grimoire</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button id="btn-end-grimoire" class="pixel-btn gold">📖 ทบทวน Mistake Grimoire</button>
+          <button id="btn-end-continue" class="pixel-btn">เดินสำรวจต่อ</button>
+          <button id="btn-end-restart" class="pixel-btn green">↻ เล่นใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="qr.js"></script>
+  <script src="sync.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
