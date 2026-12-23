@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mistake Grimoire — สมุดโน้ตเฉลยสูตร (จอรองมือถือ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap');
+
+    :root {
+      --leather: #3d2214;
+      --leather-light: #5c341d;
+      --gold: #f5d08a;
+      --parchment: #f6e7c8;
+      --parchment-alt: #ead4a8;
+      --ink: #2b1d14;
+      --ink-dim: #6c4d35;
+      --func: #d97706;
+      --gram: #059669;
+      --read: #7c3aed;
+      --writ: #dc2626;
+      --pixel: 'Silkscreen', 'Courier New', monospace;
+      --thai: 'Noto Sans Thai', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #512e1b 0%, #2a170e 60%, #190d07 100%);
+      color: var(--ink);
+      font-family: var(--thai);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .book-shell {
+      width: 100%;
+      max-width: 540px;
+      background: var(--parchment);
+      border: 6px solid var(--leather);
+      box-shadow:
+        inset 0 0 0 2px #c89d54,
+        0 14px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 24px);
+    }
+
+    .book-header {
+      background: var(--leather);
+      color: #fde68a;
+      padding: 14px 16px;
+      border-bottom: 3px solid #c89d54;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .book-title {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fef3c7;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.live {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    /* Live Desktop Mirror Bar */
+    .live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 7px 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(245, 208, 138, 0.35);
+      border-radius: 6px;
+      font-size: 12px;
+      color: #fef9c3;
+    }
+
+    .live-score {
+      font-family: var(--pixel);
+      color: #fde047;
+      font-size: 13px;
+    }
+
+    /* Room Join Screen */
+    .join-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .join-icon {
+      font-size: 56px;
+      margin-bottom: 10px;
+    }
+
+    .room-input {
+      font-family: var(--pixel);
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      width: 220px;
+      padding: 10px 12px;
+      background: #fff9eb;
+      color: var(--ink);
+      border: 3px solid var(--leather-light);
+      border-radius: 6px;
+      margin: 14px 0 12px;
+    }
+
+    .btn-primary {
+      font-family: var(--thai);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 24px;
+      background: #b45309;
+      color: #fffdf5;
+      border: 3px solid var(--leather);
+      box-shadow: 0 4px 0 var(--leather);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--leather);
+    }
+
+    /* Zone Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 8px 8px 0;
+      background: var(--parchment-alt);
+      border-bottom: 2px solid #9c7442;
+    }
+
+    .tab-btn {
+      font-family: var(--thai);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 2px;
+      border: 2px solid transparent;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      background: rgba(92, 52, 29, 0.12);
+      color: #4a2e19;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tab-btn.active {
+      background: var(--parchment);
+      border-color: #9c7442;
+      color: var(--ink);
+      margin-bottom: -2px;
+      padding-bottom: 10px;
+    }
+
+    .tab-cnt {
+      font-size: 10px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: #5c341d;
+      color: #fde68a;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px 4px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 7px 10px;
+      background: #fff9eb;
+      border: 2px solid #b58d52;
+      border-radius: 6px;
+      font-family: var(--thai);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      background: #fff9eb;
+      border: 2px solid #b58d52;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Card List */
+    .cards-wrap {
+      flex: 1;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .mistake-card {
+      background: #fffaf0;
+      border: 2px solid #c29b61;
+      border-left: 7px solid var(--gram);
+      border-radius: 6px;
+      padding: 12px 14px;
+      box-shadow: 0 3px 8px rgba(61, 34, 20, 0.12);
+      transition: opacity 0.2s;
+    }
+
+    .mistake-card.function { border-left-color: var(--func); }
+    .mistake-card.grammar { border-left-color: var(--gram); }
+    .mistake-card.reading { border-left-color: var(--read); }
+    .mistake-card.writing { border-left-color: var(--writ); }
+    .mistake-card.reviewed { opacity: 0.62; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .zone-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .zone-pill.function { background: var(--func); }
+    .zone-pill.grammar { background: var(--gram); }
+    .zone-pill.reading { background: var(--read); }
+    .zone-pill.writing { background: var(--writ); }
+
+    .repeat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .card-title {
+      margin: 4px 0 6px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .formula-box {
+      background: #2c1e16;
+      color: #fde047;
+      padding: 7px 11px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 6px 0;
+    }
+
+    .keyword-line {
+      font-size: 13px;
+      color: #5c341d;
+      margin-bottom: 4px;
+    }
+
+    .note-line {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .answer-row {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #c8a773;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-dim);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: #065f46;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 18px;
+      color: var(--ink-dim);
+      line-height: 1.7;
+    }
+
+    /* Live Popup Alert Card */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 8, 4, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .popup-overlay.hidden {
+      display: none;
+    }
+
+    .popup-card {
+      width: min(440px, 100%);
+      background: #fff9eb;
+      border: 5px solid #991b1b;
+      box-shadow: 0 0 0 3px #fde047, 0 18px 40px rgba(0, 0, 0, 0.6);
+      border-radius: 10px;
+      padding: 18px;
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .popup-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn {
+      from { transform: scale(0.84) translateY(16px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="book-shell">
+    <header class="book-header">
+      <div class="header-top">
+        <h1 class="book-title">📖 Mistake Grimoire</h1>
+        <span class="conn-pill">
+          <span id="conn-dot" class="dot"></span>
+          <span id="conn-label">รอเชื่อมต่อ</span>
+        </span>
+      </div>
+      <div id="live-bar" class="live-bar hidden">
+        <span>ห้อง <strong id="bar-room">EXAM-402</strong> • <span id="bar-zone">หมู่บ้านแคมป์ไฟ</span></span>
+        <span id="bar-score" class="live-score">0/80</span>
+      </div>
+    </header>
+
+    <!-- Join Room View -->
+    <section id="join-view" class="join-view">
+      <div class="join-icon">🔮📖</div>
+      <h2 style="margin:0 0 6px;">เชื่อมต่อสมุดเวทย์กับจอคอม</h2>
+      <p style="margin:0;color:#6c4d35;font-size:14px;line-height:1.6;">
+        กรอกรหัสห้อง 4–8 หลักที่แสดงบนหน้าจอคอม<br />
+        พอคอมตอบผิด การ์ดสูตรเฉลยจะเด้งขึ้นมาที่นี่ทันที!
+      </p>
+      <input id="room-input" class="room-input" maxlength="16" value="EXAM-402" placeholder="EXAM-402" />
+      <button id="btn-join" class="btn-primary">เชื่อมต่อห้องเรียน</button>
+    </section>
+
+    <!-- Main Book View -->
+    <section id="book-view" class="hidden" style="display:flex;flex-direction:column;flex:1;">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="all"><span>ทั้งหมด</span><span class="tab-cnt" id="cnt-all">0</span></button>
+        <button class="tab-btn" data-tab="function"><span>Func</span><span class="tab-cnt" id="cnt-function">0</span></button>
+        <button class="tab-btn" data-tab="grammar"><span>Gram</span><span class="tab-cnt" id="cnt-grammar">0</span></button>
+        <button class="tab-btn" data-tab="reading"><span>Read</span><span class="tab-cnt" id="cnt-reading">0</span></button>
+        <button class="tab-btn" data-tab="writing"><span>Writ</span><span class="tab-cnt" id="cnt-writing">0</span></button>
+      </nav>
+
+      <div class="toolbar">
+        <input id="search-input" class="search-input" placeholder="ค้นหาสูตร / คำศัพท์ / Keyword..." />
+        <button id="btn-change-room" class="btn-ghost" title="เปลี่ยนห้อง">ห้อง</button>
+        <button id="btn-sound" class="btn-ghost" title="เสียงแจ้งเตือน">🔔</button>
+      </div>
+
+      <div id="cards-wrap" class="cards-wrap"></div>
+    </section>
+  </div>
+
+  <!-- Live Incoming Mistake Popup -->
+  <div id="popup-overlay" class="popup-overlay hidden">
+    <div class="popup-card">
+      <div class="popup-badge">⚡ พบข้อที่ตอบผิดใหม่!</div>
+      <div id="popup-content"></div>
+      <div style="text-align:right;margin-top:14px;">
+        <button id="btn-close-popup" class="btn-primary">บันทึกลงสมุด &amp; ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="sync.js"></script>
+  <script>
+    (function () {
+      const audio = new window.RetroAudio();
+      let syncClient = null;
+      let roomId = 'EXAM-402';
+      let mistakes = [];
+      let activeTab = 'all';
+      let searchTerm = '';
+      let reviewedMap = {};
+      let knownIds = new Set();
+
+      const $joinView = document.getElementById('join-view');
+      const $bookView = document.getElementById('book-view');
+      const $liveBar = document.getElementById('live-bar');
+      const $connDot = document.getElementById('conn-dot');
+      const $connLabel = document.getElementById('conn-label');
+      const $roomInput = document.getElementById('room-input');
+      const $cardsWrap = document.getElementById('cards-wrap');
+      const $popupOverlay = document.getElementById('popup-overlay');
+      const $popupContent = document.getElementById('popup-content');
+
+      function loadReviewed() {
+        try {
+          reviewedMap = JSON.parse(localStorage.getItem(`grimoire_reviewed_${roomId}`) || '{}');
+        } catch {
+          reviewedMap = {};
+        }
+      }
+
+      function saveReviewed() {
+        try {
+          localStorage.setItem(`grimoire_reviewed_${roomId}`, JSON.stringify(reviewedMap));
+        } catch {
+          // ignore
+        }
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function updateCounts() {
+        const c = { all: mistakes.length, function: 0, grammar: 0, reading: 0, writing: 0 };
+        for (const m of mistakes) {
+          if (m.zone in c) c[m.zone]++;
+        }
+        for (const k of Object.keys(c)) {
+          const el = document.getElementById(`cnt-${k}`);
+          if (el) el.textContent = String(c[k]);
+        }
+      }
+
+      function renderCards() {
+        updateCounts();
+        const term = searchTerm.trim().toLowerCase();
+        const filtered = mistakes.filter((m) => {
+          if (activeTab !== 'all' && m.zone !== activeTab) return false;
+          if (!term) return true;
+          const hay = `${m.topic} ${m.keyword} ${m.rule} ${m.note} ${m.monsterName}`.toLowerCase();
+          return hay.includes(term);
+        });
+
+        if (filtered.length === 0) {
+          $cardsWrap.innerHTML = `<div class="empty-state">
+            <div style="font-size:40px;margin-bottom:8px;">✨</div>
+            <strong>ยังไม่มีการ์ดสูตรในหมวดนี้</strong><br />
+            เปิดหน้านี้ค้างไว้ขณะเล่นบนคอม<br />
+            เมื่อตอบผิด สูตรเฉลยจะเด้งขึ้นมาอัตโนมัติ!
+          </div>`;
+          return;
+        }
+
+        $cardsWrap.innerHTML = filtered.map((m) => {
+          const done = !!reviewedMap[m.mistake_id];
+          return `
+            <article class="mistake-card ${esc(m.zone)} ${done ? 'reviewed' : ''}">
+              <div class="card-top">
+                <span class="zone-pill ${esc(m.zone)}">${esc(m.zone)}</span>
+                ${m.count > 1 ? `<span class="repeat-tag">ผิดซ้ำ ${m.count}x</span>` : ''}
+              </div>
+              <h3 class="card-title">${esc(m.topic)}</h3>
+              ${m.keyword ? `<div class="keyword-line"><strong>Keyword:</strong> ${esc(m.keyword)}</div>` : ''}
+              ${m.rule ? `<div class="formula-box">สูตร: ${esc(m.rule)}</div>` : ''}
+              <div class="note-line">${esc(m.note)}</div>
+              <div class="answer-row">
+                <span>เฉลย: <strong>${esc(m.correctAnswer)}</strong>${m.userAnswer ? ` • ตอบไป: ${esc(m.userAnswer)}` : ''}</span>
+                <label class="check-label">
+                  <input type="checkbox" data-review="${esc(m.mistake_id)}" ${done ? 'checked' : ''} />
+                  ทบทวนแล้ว
+                </label>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        $cardsWrap.querySelectorAll('input[data-review]').forEach((chk) => {
+          chk.addEventListener('change', (ev) => {
+            reviewedMap[ev.target.dataset.review] = ev.target.checked;
+            saveReviewed();
+            renderCards();
+          });
+        });
+      }
+
+      function showIncomingPopup(entry) {
+        audio.grimoireChime();
+        if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+        $popupContent.innerHTML = `
+          <div style="font-size:12px;color:#6c4d35;margin-bottom:4px;">
+            <span class="zone-pill ${esc(entry.zone)}">${esc(entry.zone)}</span>
+            ${esc(entry.monsterName)}
+          </div>
+          <h3 style="margin:6px 0 8px;font-size:19px;">${esc(entry.topic)}</h3>
+          ${entry.keyword ? `<div class="keyword-line"><strong>คำใบ้ (Keyword):</strong> ${esc(entry.keyword)}</div>` : ''}
+          ${entry.rule ? `<div class="formula-box">สูตร: ${esc(entry.rule)}</div>` : ''}
+          <div class="note-line" style="margin-top:8px;">${esc(entry.note)}</div>
+          <div style="margin-top:10px;font-size:13px;color:#5c341d;">
+            เฉลยที่ถูก: <strong>${esc(entry.correctAnswer)}</strong>
+          </div>
+        `;
+        $popupOverlay.classList.remove('hidden');
+      }
+
+      function upsertMistake(entry) {
+        const idx = mistakes.findIndex((m) => m.mistake_id === entry.mistake_id);
+        if (idx >= 0) {
+          mistakes[idx] = { ...mistakes[idx], ...entry };
+          const [moved] = mistakes.splice(idx, 1);
+          mistakes.unshift(moved);
+        } else {
+          mistakes.unshift(entry);
+        }
+      }
+
+      function updateProgress(p) {
+        if (!p) return;
+        document.getElementById('bar-score').textContent = `${p.score || 0}/${p.maxScore || 80}`;
+        if (p.zoneLabel) {
+          document.getElementById('bar-zone').textContent = p.zoneLabel;
+        }
+      }
+
+      async function joinRoom(rawRoom) {
+        roomId = window.normalizeRoomId(rawRoom);
+        loadReviewed();
+        document.getElementById('bar-room').textContent = roomId;
+        $joinView.classList.add('hidden');
+        $bookView.classList.remove('hidden');
+        $liveBar.classList.remove('hidden');
+
+        // Keep URL synced for refresh
+        const url = new URL(location.href);
+        url.searchParams.set('room', roomId);
+        history.replaceState(null, '', url.toString());
+
+        if (syncClient) syncClient.close();
+        syncClient = new window.SyncClient(roomId);
+        knownIds = new Set();
+
+        syncClient.on('status', (st) => {
+          $connDot.classList.toggle('live', !!st.connected);
+          $connLabel.textContent = st.connected
+            ? (st.mode === 'sse' ? 'Live Sync' : st.mode === 'firebase' ? 'Firebase Live' : 'Local Sync')
+            : 'หลุดการเชื่อมต่อ';
+        });
+
+        syncClient.on('snapshot', (snap) => {
+          mistakes = Array.isArray(snap.mistakes) ? snap.mistakes.slice() : [];
+          knownIds = new Set(mistakes.map((m) => m.mistake_id));
+          updateProgress(snap.progress);
+          renderCards();
+        });
+
+        syncClient.on('mistake', (data) => {
+          const entry = data && data.entry ? data.entry : data;
+          if (!entry || !entry.mistake_id) return;
+          upsertMistake(entry);
+          knownIds.add(entry.mistake_id);
+          renderCards();
+          showIncomingPopup(entry);
+        });
+
+        syncClient.on('progress', updateProgress);
+
+        syncClient.on('reset', () => {
+          mistakes = [];
+          knownIds.clear();
+          $popupOverlay.classList.add('hidden');
+          renderCards();
+        });
+
+        await syncClient.connect();
+      }
+
+      // Wire controls
+      document.getElementById('btn-join').addEventListener('click', () => {
+        joinRoom($roomInput.value);
+      });
+      $roomInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') joinRoom($roomInput.value);
+      });
+      document.getElementById('btn-change-room').addEventListener('click', () => {
+        $bookView.classList.add('hidden');
+        $liveBar.classList.add('hidden');
+        $joinView.classList.remove('hidden');
+        $roomInput.value = roomId;
+      });
+      document.getElementById('btn-close-popup').addEventListener('click', () => {
+        $popupOverlay.classList.add('hidden');
+      });
+      document.getElementById('btn-sound').addEventListener('click', (ev) => {
+        audio.enabled = !audio.enabled;
+        ev.currentTarget.textContent = audio.enabled ? '🔔' : '🔕';
+      });
+      document.getElementById('search-input').addEventListener('input', (ev) => {
+        searchTerm = ev.target.value;
+        renderCards();
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab;
+          renderCards();
+        });
+      });
+
+      // Auto-join if ?room= is present
+      const params = new URLSearchParams(location.search);
+      const paramRoom = params.get('room');
+      if (paramRoom) {
+        $roomInput.value = window.normalizeRoomId(paramRoom);
+        joinRoom(paramRoom);
+      }
+    })();
+  </script>
+</body>
+</html>
