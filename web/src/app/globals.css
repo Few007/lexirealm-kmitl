@@ -1,0 +1,122 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background-color: #11132b;
+  background-image:
+    radial-gradient(ellipse at 50% 110%, #39426c 0, transparent 48%),
+    linear-gradient(135deg, #171a39 0%, #11132b 55%, #202747 100%);
+  color: #f8e9be;
+  font-family: "Noto Sans Thai", "Segoe UI", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  image-rendering: pixelated;
+}
+
+.game-root {
+  font-family: "Noto Sans Thai", "Segoe UI", sans-serif;
+}
+
+.font-pixel {
+  font-family: "Silkscreen", "Courier New", monospace;
+}
+
+.image-pixelated {
+  image-rendering: pixelated;
+}
+
+.pixel-box {
+  border: 3px solid #f5d08a;
+  background: rgb(33 24 46 / 94%);
+  box-shadow:
+    inset 0 0 0 2px #6b4f2b,
+    0 6px 0 rgb(10 6 18 / 85%),
+    0 12px 28px rgb(0 0 0 / 55%);
+}
+
+.game-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 2px solid #f5d08a;
+  border-radius: 2px;
+  background: #473267;
+  padding: 0.4rem 0.65rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 3px 0 #160e24;
+  transition: transform 60ms, background 120ms;
+}
+
+.game-button:hover {
+  background: #5b4182;
+}
+
+.game-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #160e24;
+}
+
+.game-button.gold {
+  border-color: #fde68a;
+  background: #d97706;
+  color: #fffdf5;
+}
+
+.game-button.gold:hover {
+  background: #f59e0b;
+}
+
+.pixel-panel {
+  border: 4px solid #f7c85b;
+  box-shadow:
+    0 0 0 4px #11132b,
+    0 0 0 8px #f7c85b,
+    8px 12px 0 8px rgb(0 0 0 / 35%);
+}
+
+.pixel-button {
+  border: 3px solid #11132b;
+  box-shadow: 4px 4px 0 #11132b;
+  transition:
+    transform 100ms steps(2),
+    box-shadow 100ms steps(2);
+}
+
+.pixel-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #11132b;
+}
+
+.pixel-input {
+  border: 3px solid #c59c4c;
+  box-shadow: inset 3px 3px 0 rgb(76 54 28 / 14%);
+}
+
+.star-field {
+  background-image: radial-gradient(#f7c85b 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+  opacity: 0.18;
+}
