@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toSVG } from "../lib/qr";
 import { MODE } from "../lib/syncService";
 import { PixelSprites } from "../lib/sprites";
@@ -27,7 +27,7 @@ function formatTime(seconds) {
 
 function PixelPanel({ children, className = "" }) {
   return (
-    <section className={`rounded-sm border-[3px] border-amber-200 bg-[#21182e]/95 p-4 shadow-[inset_0_0_0_2px_#6b4f2b,0_6px_0_#0d0814,0_12px_28px_#0008] ${className}`}>
+    <section className={`cozy-glass rounded-lg border border-amber-200/35 p-4 ${className}`}>
       {children}
     </section>
   );
@@ -44,6 +44,8 @@ export function GameHUD({
   mistakeCount,
   connected,
   onOpenQR,
+  onToggleDual,
+  dualScreen,
   onOpenGrimoire,
   onReset,
   onLogout,
@@ -52,29 +54,35 @@ export function GameHUD({
   onWarp,
 }) {
   const percent = Math.min(100, (elapsedSeconds / totalTimeSeconds) * 100);
+  const reachedTarget = elapsedSeconds >= totalTimeSeconds;
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      <div className="absolute left-2 top-2 flex max-w-[min(94vw,360px)] flex-col gap-2 sm:left-3 sm:top-3">
+      <div className="absolute left-2 top-2 flex max-w-[min(94vw,390px)] flex-col gap-2 sm:left-3 sm:top-3">
         <PixelPanel className="pointer-events-auto p-2 sm:p-3">
           <div className="flex items-center justify-between gap-3">
             <span className="rounded border border-amber-400 bg-amber-400/15 px-2 py-1 text-xs font-bold text-amber-100">
               {zone.label}
             </span>
-            <span className="font-pixel text-xs text-yellow-300">
+            <span className="font-pixel text-base text-yellow-300 sm:text-lg">
               {score}/{maxScore}
             </span>
           </div>
           <div className="mt-2 flex items-center gap-2 text-[11px]">
-            <span className="font-pixel text-slate-200">{formatTime(elapsedSeconds)}</span>
+            <span className="font-pixel text-base text-slate-100">{formatTime(elapsedSeconds)}</span>
             <div className="h-3 flex-1 border-2 border-[#8a6d46] bg-[#140d1e]">
               <div
                 className="h-full bg-gradient-to-r from-green-500 via-yellow-400 to-red-500 transition-[width]"
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <span>{formatTime(totalTimeSeconds)}</span>
+            <span className="font-pixel text-sm">{formatTime(totalTimeSeconds)}</span>
           </div>
+          {reachedTarget && (
+            <div className="mt-2 rounded border border-emerald-300/70 bg-emerald-950/80 px-2 py-1 text-center text-xs font-bold text-emerald-100">
+              ครบเป้า 5 นาที ✓
+            </div>
+          )}
           <div className="mt-2 flex flex-wrap gap-1">
             {ZONES.map((item) => (
               <button
@@ -88,7 +96,10 @@ export function GameHUD({
             ))}
           </div>
         </PixelPanel>
-        <div className="pointer-events-auto flex flex-wrap gap-1.5">
+      </div>
+
+      <div className="absolute right-2 top-2 flex max-w-[min(94vw,620px)] flex-col items-end gap-1.5 sm:right-3 sm:top-3">
+        <div className="pointer-events-auto grid grid-cols-3 gap-1.5 sm:grid-cols-6">
           <button className="game-button" onClick={onOpenGrimoire} type="button">
             📖 Grimoire{mistakeCount > 0 ? ` (${mistakeCount})` : ""}
           </button>
@@ -98,13 +109,11 @@ export function GameHUD({
           <button className="game-button" onClick={onReset} type="button">
             ↻ เริ่มใหม่
           </button>
-        </div>
-      </div>
-
-      <div className="absolute right-2 top-2 flex max-w-[min(94vw,320px)] flex-col items-end gap-2 sm:right-3 sm:top-3">
-        <div className="pointer-events-auto flex gap-1.5">
           <button className="game-button" onClick={onOpenQR} type="button">
             📱 เชื่อมจอ
+          </button>
+          <button className={`game-button ${dualScreen ? "gold" : ""}`} onClick={onToggleDual} type="button">
+            📱 จำลอง 2 จอ
           </button>
           <button className="game-button" onClick={onLogout} type="button">
             ออกจากเกม
@@ -120,6 +129,10 @@ export function GameHUD({
 }
 
 export function QuestionDialog({ question, answered, result, roomId, onAnswer, onContinue, onRetry, onClose }) {
+  const [hintOpen, setHintOpen] = useState(false);
+  useEffect(() => {
+    setHintOpen(false);
+  }, [question?.grimoire?.id, question?.monsterName]);
   if (!question) return null;
   const grimoire = question.grimoire || {};
   const sprite = PixelSprites.toDataURL(question.spriteType || "slime", 3);
@@ -159,6 +172,22 @@ export function QuestionDialog({ question, answered, result, roomId, onAnswer, o
         <div className="mt-4 whitespace-pre-line text-base font-semibold leading-7 text-white">
           {highlightErrorMarkers(question.question)}
         </div>
+        {!answered && (
+          <div className="mt-3">
+            <button
+              className="game-button"
+              onClick={() => setHintOpen((open) => !open)}
+              type="button"
+            >
+              💡 คำใบ้
+            </button>
+            {hintOpen && (
+              <div className="mt-2 border border-sky-300/60 bg-sky-950/60 px-3 py-2 text-sm text-sky-100">
+                <strong>Keyword:</strong> {grimoire.keyword || "—"}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {question.choices.map((choice, index) => {
@@ -203,6 +232,70 @@ export function QuestionDialog({ question, answered, result, roomId, onAnswer, o
             <button className="game-button gold" onClick={onContinue} type="button">ดำเนินการต่อ</button>
           </div>
         )}
+      </PixelPanel>
+    </div>
+  );
+}
+
+export function TutorialDialog({ tutorial, open, completed, onComplete, onClose }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    setStep(0);
+  }, [tutorial?.zone, open]);
+  if (!open || !tutorial) return null;
+  const highlightedPrompt = String(tutorial.prompt).split(tutorial.highlight).map((part, index, parts) => (
+    <span key={`${part}-${index}`}>
+      {part}
+      {index < parts.length - 1 && (
+        <mark className="bg-yellow-300 px-1 text-slate-950">{tutorial.highlight}</mark>
+      )}
+    </span>
+  ));
+
+  return (
+    <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#090610]/85 p-3 backdrop-blur-sm">
+      <PixelPanel className="w-full max-w-xl p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-amber-300">ไม่นับคะแนน · ไม่บันทึกข้อผิด</p>
+            <h2 className="mt-1 text-lg font-bold text-amber-100">{tutorial.title}</h2>
+          </div>
+          <button className="game-button" onClick={onClose} type="button">✕</button>
+        </div>
+        <div className="mt-4 rounded border border-violet-300/50 bg-violet-950/50 p-3 leading-7 text-white">
+          {step >= 1 ? highlightedPrompt : tutorial.prompt}
+        </div>
+        <div className="mt-4 grid gap-2">
+          {step >= 1 && (
+            <div className="border border-amber-300/60 bg-amber-950/50 p-3 text-sm text-amber-100">
+              <strong>🔍 จับจุดสังเกต:</strong> {tutorial.highlight} — {tutorial.highlightReason}
+            </div>
+          )}
+          {step >= 2 && (
+            <div className="border border-sky-300/60 bg-sky-950/50 p-3 text-sm text-sky-100">
+              <strong>💡 กฎ:</strong> {tutorial.rule}
+            </div>
+          )}
+          {step >= 3 && (
+            <div className="border border-emerald-300/60 bg-emerald-950/50 p-3 text-sm text-emerald-100">
+              <strong>✨ เฉลย:</strong> {tutorial.answer}<br />
+              <span>{tutorial.reason}</span>
+            </div>
+          )}
+        </div>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          {step < 3 && (
+            <button className="game-button gold" onClick={() => setStep((current) => current + 1)} type="button">
+              {step === 0 ? "1 · 🔍 จับจุดสังเกต" : step === 1 ? "2 · 💡 คิดตามกฎ" : "3 · ✨ เฉลย"}
+            </button>
+          )}
+          {step >= 3 && (
+            <button className="game-button gold" onClick={onComplete} type="button">
+              เข้าใจแล้ว ลุยเลย!
+            </button>
+          )}
+        </div>
+        {completed && <p className="mt-3 text-xs text-emerald-300">✓ เรียนแท่นนี้จบแล้ว</p>}
       </PixelPanel>
     </div>
   );

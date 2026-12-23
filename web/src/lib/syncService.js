@@ -34,6 +34,8 @@ function createInitialState(roomId) {
   return {
     roomId: normalizeRoomId(roomId),
     mistakes: [],
+    tutorialsCompleted: [],
+    campfireCheckpoints: [],
     progress: {
       score: 0,
       maxScore: GAME_CONFIG.maxScore,
@@ -297,6 +299,47 @@ export async function saveProgress(roomId, progress) {
   state.progress = { ...state.progress, ...progress };
   writeLocalState(normalizedRoomId, state, "progress", state.progress);
   return state.progress;
+}
+
+export async function saveTutorialComplete(roomId, zone) {
+  const normalizedRoomId = normalizeRoomId(roomId);
+  const normalizedZone = String(zone || "").trim();
+  if (!normalizedZone) return [];
+
+  if (MODE === "firebase") {
+    const state = await getState(normalizedRoomId);
+    const completed = [...new Set([...(state.tutorialsCompleted || []), normalizedZone])];
+    await update(getFirebaseRoomRef(normalizedRoomId), { tutorialsCompleted: completed });
+    return completed;
+  }
+
+  const state = readLocalState(normalizedRoomId);
+  state.tutorialsCompleted = [...new Set([...(state.tutorialsCompleted || []), normalizedZone])];
+  writeLocalState(normalizedRoomId, state, "tutorial", {
+    zone: normalizedZone,
+    tutorialsCompleted: state.tutorialsCompleted,
+  });
+  return state.tutorialsCompleted;
+}
+
+export async function saveCampfireCheckpoint(roomId) {
+  const normalizedRoomId = normalizeRoomId(roomId);
+  const checkpoint = { savedAt: Date.now() };
+
+  if (MODE === "firebase") {
+    const state = await getState(normalizedRoomId);
+    const checkpoints = [...(state.campfireCheckpoints || []), checkpoint];
+    await update(getFirebaseRoomRef(normalizedRoomId), { campfireCheckpoints: checkpoints });
+    return checkpoints;
+  }
+
+  const state = readLocalState(normalizedRoomId);
+  state.campfireCheckpoints = [...(state.campfireCheckpoints || []), checkpoint];
+  writeLocalState(normalizedRoomId, state, "campfire", {
+    checkpoint,
+    campfireCheckpoints: state.campfireCheckpoints,
+  });
+  return state.campfireCheckpoints;
 }
 
 export async function resetRoom(roomId = "EXAM-402") {
