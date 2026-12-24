@@ -1,7 +1,11 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
   getAuth,
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   signInAnonymously,
+  signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
 } from "firebase/auth";
@@ -16,8 +20,19 @@ import {
 } from "firebase/database";
 import { GAME_CONFIG } from "./config";
 
-export const MODE = "local";
+const FIREBASE_CONFIG_KEYS = [
+  "NEXT_PUBLIC_FIREBASE_API_KEY",
+  "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+  "NEXT_PUBLIC_FIREBASE_DATABASE_URL",
+  "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+  "NEXT_PUBLIC_FIREBASE_APP_ID",
+];
+
+export const MODE = FIREBASE_CONFIG_KEYS.every((key) => process.env[key])
+  ? "firebase"
+  : "local";
 const USER_STORAGE_KEY = "lexirealm:current-user";
+const LOCAL_ACCOUNTS_KEY = "lexirealm:accounts";
 const roomListeners = new Map();
 
 export function normalizeRoomId(rawRoomId) {
@@ -171,6 +186,179 @@ function normalizeMistakeId(rawId) {
     .replaceAll("[", "_")
     .replaceAll("]", "_")
     .replaceAll("/", "_");
+}
+
+function normalizeUsername(rawUsername) {
+  return String(rawUsername || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+function usernameKey(rawUsername) {
+  return encodeURIComponent(normalizeUsername(rawUsername)).replace(/\./g, "%2E");
+}
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function storeUser(user) {
+  window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  return user;
+}
+
+export function authErrorMessage(error) {
+  const code = error?.code || "";
+  const messages = {
+    "auth/email-already-in-use": "อีเมลนี้ได้สมัครสมาชิกแล้ว",
+    "auth/invalid-credential": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "auth/user-not-found": "ไม่พบบัญชีผู้ใช้นี้",
+    "auth/wrong-password": "รหัสผ่านไม่ถูกต้อง",
+    "auth/weak-password": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+    "auth/invalid-email": "รูปแบบอีเมลไม่ถูกต้อง",
+    "auth/popup-closed-by-user": "ยกเลิกการเข้าสู่ระบบด้วย Google",
+  };
+  return messages[code] || error?.message || "ไม่สามารถเข้าสู่ระบบได้";
+}
+
+export async function registerAccount(username, email, password, roomId = "EXAM-402") {
+  const name = String(username || "").trim();
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedRoomId = normalizeRoomId(roomId);
+  if (!name) throw new Error("กรุณากรอกชื่อผู้ใช้");
+  if (!normalizedEmail) throw new Error("กรุณากรอกอีเมล");
+  if (String(password || "").length < 6) {
+    throw new Error("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+  }
+
+  if (MODE === "firebase") {
+    const auth = getAuth(getFirebaseApp());
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      normalizedEmail,
+      password,
+    );
+    await updateProfile(credential.user, { displayName: name });
+    await set(ref(getDatabase(getFirebaseApp()), `usernames/${usernameKey(name)}`), {
+      uid: credential.user.uid,
+      email: normalizedEmail,
+      name,
+    });
+
+    return storeUser({
+      uid: credential.user.uid,
+      name,
+      email: normalizedEmail,
+      roomId: normalizedRoomId,
+      mode: "firebase",
+    });
+  }
+
+  const accounts = JSON.parse(
+    window.localStorage.getItem(LOCAL_ACCOUNTS_KEY) || "[]",
+  );
+  const duplicate = accounts.some(
+    (account) =>
+      account.email === normalizedEmail ||
+      normalizeUsername(account.name) === normalizeUsername(name),
+  );
+  if (duplicate) throw new Error("ชื่อผู้ใช้หรืออีเมลนี้ได้สมัครสมาชิกแล้ว");
+
+  const account = {
+    uid: `local-${globalThis.crypto.randomUUID()}`,
+    name,
+    email: normalizedEmail,
+    passwordHash: await hashPassword(password),
+  };
+  window.localStorage.setItem(
+    LOCAL_ACCOUNTS_KEY,
+    JSON.stringify([...accounts, account]),
+  );
+  return storeUser({
+    uid: account.uid,
+    name,
+    email: normalizedEmail,
+    roomId: normalizedRoomId,
+    mode: "local",
+  });
+}
+
+export async function loginWithPassword(identity, password, roomId = "EXAM-402") {
+  const input = String(identity || "").trim();
+  const normalizedRoomId = normalizeRoomId(roomId);
+  if (!input) throw new Error("กรุณากรอกชื่อผู้ใช้หรืออีเมล");
+  if (!password) throw new Error("กรุณากรอกรหัสผ่าน");
+
+  if (MODE === "firebase") {
+    let email = input.toLowerCase();
+    if (!email.includes("@")) {
+      const snapshot = await get(
+        ref(
+          getDatabase(getFirebaseApp()),
+          `usernames/${usernameKey(input)}`,
+        ),
+      );
+      if (!snapshot.exists()) throw new Error("ไม่พบบัญชีผู้ใช้นี้");
+      email = snapshot.val().email;
+    }
+
+    const credential = await signInWithEmailAndPassword(
+      getAuth(getFirebaseApp()),
+      email,
+      password,
+    );
+    const name = credential.user.displayName || input;
+    return storeUser({
+      uid: credential.user.uid,
+      name,
+      email: credential.user.email,
+      roomId: normalizedRoomId,
+      mode: "firebase",
+    });
+  }
+
+  const accounts = JSON.parse(
+    window.localStorage.getItem(LOCAL_ACCOUNTS_KEY) || "[]",
+  );
+  const passwordHash = await hashPassword(password);
+  const account = accounts.find(
+    (item) =>
+      (item.email === input.toLowerCase() ||
+        normalizeUsername(item.name) === normalizeUsername(input)) &&
+      item.passwordHash === passwordHash,
+  );
+  if (!account) throw new Error("ชื่อผู้ใช้/อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+
+  return storeUser({
+    uid: account.uid,
+    name: account.name,
+    email: account.email,
+    roomId: normalizedRoomId,
+    mode: "local",
+  });
+}
+
+export async function loginWithGoogle(roomId = "EXAM-402") {
+  if (MODE !== "firebase") {
+    throw new Error("ต้องตั้งค่า Firebase ก่อนใช้งาน Google Login");
+  }
+
+  const credential = await signInWithPopup(
+    getAuth(getFirebaseApp()),
+    new GoogleAuthProvider(),
+  );
+  return storeUser({
+    uid: credential.user.uid,
+    name: credential.user.displayName || "ผู้เล่น",
+    email: credential.user.email,
+    roomId: normalizeRoomId(roomId),
+    mode: "firebase",
+  });
 }
 
 async function loginFirebase(identity, roomId) {

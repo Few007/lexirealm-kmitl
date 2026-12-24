@@ -2,11 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginMock, MODE } from "../../lib/syncService";
+import Link from "next/link";
+import {
+  authErrorMessage,
+  loginWithGoogle,
+  loginWithPassword,
+  loginMock,
+  MODE,
+} from "../../lib/syncService";
 
 export default function LoginPage() {
   const router = useRouter();
   const [identity, setIdentity] = useState("");
+  const [password, setPassword] = useState("");
   const [roomId, setRoomId] = useState("EXAM-402");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -17,10 +25,31 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      await loginMock(identity, roomId);
+      if (MODE === "firebase") {
+        await loginWithPassword(identity, password, roomId);
+      } else {
+        if (password) {
+          await loginWithPassword(identity, password, roomId);
+        } else {
+          await loginMock(identity, roomId);
+        }
+      }
       router.replace("/");
     } catch (loginError) {
-      setError(loginError.message);
+      setError(authErrorMessage(loginError));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleLogin() {
+    setError("");
+    setSubmitting(true);
+    try {
+      await loginWithGoogle(roomId);
+      router.replace("/");
+    } catch (loginError) {
+      setError(authErrorMessage(loginError));
     } finally {
       setSubmitting(false);
     }
@@ -44,20 +73,35 @@ export default function LoginPage() {
         </p>
         <h1 className="mt-2 text-3xl font-black sm:text-4xl">เข้าสู่ LexiRealm</h1>
         <p className="mt-3 text-sm leading-6 text-night/70">
-          กรอกชื่อจำลองและรหัสห้องเพื่อเข้าสู่ห้องพักนักผจญภัย
+          เข้าสู่ระบบด้วยบัญชีสมาชิกหรือ Google เพื่อผจญภัย
         </p>
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-black" htmlFor="identity">
-            ชื่อหรืออีเมล
+            ชื่อผู้ใช้หรืออีเมล
             <input
               autoComplete="username"
               className="pixel-input mt-2 w-full bg-white/75 px-4 py-3 text-night outline-none transition focus:border-night"
               id="identity"
               onChange={(event) => setIdentity(event.target.value)}
-              placeholder="เช่น นักผจญภัย"
+              placeholder="เช่น adventurer หรือ name@example.com"
               required
               value={identity}
+            />
+          </label>
+
+          <label className="block text-sm font-black" htmlFor="password">
+            รหัสผ่าน
+            <input
+              autoComplete="current-password"
+              className="pixel-input mt-2 w-full bg-white/75 px-4 py-3 text-night outline-none transition focus:border-night"
+              id="password"
+              minLength={MODE === "firebase" ? 6 : undefined}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder={MODE === "local" ? "เว้นว่างได้สำหรับโหมดทดสอบ" : undefined}
+              required={MODE === "firebase"}
+              type="password"
+              value={password}
             />
           </label>
 
@@ -87,6 +131,31 @@ export default function LoginPage() {
             {submitting ? "กำลังเปิดประตู..." : "เริ่มการผจญภัย  ▶"}
           </button>
         </form>
+
+        {MODE === "firebase" ? (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs font-bold text-night/50">
+              <span className="h-px flex-1 bg-night/20" />
+              หรือ
+              <span className="h-px flex-1 bg-night/20" />
+            </div>
+            <button
+              className="pixel-button w-full bg-white px-5 py-4 font-black text-night hover:bg-slate-100 disabled:cursor-wait disabled:opacity-70"
+              disabled={submitting}
+              onClick={handleGoogleLogin}
+              type="button"
+            >
+              G  เข้าสู่ระบบด้วย Google
+            </button>
+          </>
+        ) : null}
+
+        <p className="mt-7 text-center text-sm font-bold text-night/70">
+          ยังไม่มีบัญชี?{" "}
+          <Link className="underline decoration-2 underline-offset-4" href="/register">
+            สมัครสมาชิก
+          </Link>
+        </p>
 
         <p className="mt-6 text-center text-xs leading-5 text-night/55">
           {MODE === "local"
