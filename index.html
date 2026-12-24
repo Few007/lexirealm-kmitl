@@ -21,6 +21,7 @@
           </div>
           <div class="timer-row">
             <span id="hud-timer" class="timer-label">00:00 / 05:00</span>
+            <span id="hud-timer-pause" class="timer-pause hidden">⏸ พักเวลา</span>
             <div class="progress-track">
               <div id="hud-progress" class="progress-fill"></div>
             </div>
@@ -30,6 +31,7 @@
             <span class="zone-chip" data-warp="grammar" id="chip-grammar">🌲 Gram 0/5</span>
             <span class="zone-chip" data-warp="reading" id="chip-reading">📚 Read 0/5</span>
             <span class="zone-chip" data-warp="writing" id="chip-writing">🌉 Writ 0/5</span>
+            <span class="zone-chip study-chip" data-warp="study" id="chip-study">🎓 เรียน 0/4</span>
           </div>
         </div>
       </div>
@@ -50,7 +52,7 @@
           <button id="btn-reset" class="pixel-btn" title="เริ่มรอบใหม่">↻</button>
         </div>
         <div class="pixel-box minimap-wrap">
-          <canvas id="minimap-canvas" width="160" height="120"></canvas>
+          <canvas id="minimap-canvas" width="160" height="144"></canvas>
           <div class="minimap-legend">คลิกชื่อโซนมุมซ้ายบนเพื่อวาร์ปได้</div>
         </div>
       </div>
@@ -105,6 +107,7 @@
           <div><strong>🌲 เหนือ — ป่าไวยากรณ์</strong><br />Grammar (Tenses/Error 5 ข้อ)</div>
           <div><strong>📚 ตะวันออก — หอสมุดโบราณ</strong><br />Reading (บทความ 5 ข้อ)</div>
           <div><strong>🌉 ตะวันตก — สะพานขาด &amp; หอคอย</strong><br />Writing (ซ่อมสะพาน + บอส 5 ข้อ)</div>
+          <div class="study-overview"><strong>🎓 ใต้ — ลานศึกษาศาสตร์ (Study Zone • พักเวลาสอบ)</strong><br />มีคุณครู NPC 4 ท่านคอยสอนครบทั้ง Function, Grammar, Reading และ Writing พร้อมแบบฝึกหัดทบทวนก่อนลุยสอบ!</div>
         </div>
         <div class="room-setup-row">
           <label for="start-room-input" style="font-size:13px;font-weight:700;">รหัสห้องจอรอง (มือถือ):</label>
@@ -146,6 +149,40 @@
         <div class="dialog-footer">
           <button id="btn-q-continue" class="pixel-btn green hidden">ดำเนินการต่อ ↵</button>
           <button id="btn-q-retry" class="pixel-btn gold hidden">ลองตอบใหม่อีกครั้ง ↻</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Study Lesson Modal -->
+    <div id="lesson-modal" class="modal-backdrop hidden">
+      <div class="pixel-box lesson-card">
+        <div class="dialog-header">
+          <div class="dialog-sprite-box lesson-sprite-box">
+            <img id="l-sprite" alt="" />
+          </div>
+          <div class="dialog-meta">
+            <div class="dialog-tags">
+              <span id="l-zone-tag" class="tag study">STUDY</span>
+              <span id="l-role-tag" class="tag type">TEACHER</span>
+            </div>
+            <h3 id="l-teacher-name" class="dialog-monster-name">Prof. Mira</h3>
+            <div id="l-course-title" class="lesson-course-title"></div>
+          </div>
+          <button id="btn-close-lesson" class="pixel-btn" title="ปิด (Esc)">✕</button>
+        </div>
+
+        <div id="l-progress-dots" class="lesson-dots"></div>
+
+        <div id="l-content" class="lesson-content"></div>
+
+        <div class="lesson-footer">
+          <button id="btn-l-prev" class="pixel-btn">◀ ก่อนหน้า</button>
+          <span id="l-page-label" class="lesson-page-label">1 / 5</span>
+          <div class="lesson-footer-right">
+            <button id="btn-l-warp" class="pixel-btn hidden">▶ ไปลุยข้อสอบโซนนี้</button>
+            <button id="btn-l-next" class="pixel-btn gold">ถัดไป ▶</button>
+            <button id="btn-l-finish" class="pixel-btn green hidden">✓ เรียนจบบทนี้แล้ว</button>
+          </div>
         </div>
       </div>
     </div>

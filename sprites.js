@@ -166,6 +166,58 @@
       l: '#fef3c7',
       y: '#facc15',
       r: '#ef4444'
+    },
+    tutor_function: {
+      '.': null,
+      o: '#1f1627',
+      h: '#78350f',
+      H: '#b45309',
+      s: '#fbd1a2',
+      e: '#0f172a',
+      g: '#38bdf8', // glasses
+      r: '#d97706', // amber robe
+      R: '#fbbf24', // highlight
+      c: '#fef3c7', // collar/scroll
+      b: '#5c341d'
+    },
+    tutor_grammar: {
+      '.': null,
+      o: '#1f1627',
+      h: '#334155',
+      H: '#64748b',
+      s: '#fbd1a2',
+      e: '#0f172a',
+      g: '#facc15', // gold glasses
+      r: '#047857', // emerald robe
+      R: '#34d399', // highlight
+      c: '#ecfdf5', // collar/book
+      b: '#3f2718'
+    },
+    tutor_reading: {
+      '.': null,
+      o: '#1f1627',
+      h: '#4c1d95',
+      H: '#7c3aed',
+      s: '#fbd1a2',
+      e: '#0f172a',
+      g: '#fde047', // hat trim/glasses
+      r: '#5b21b6', // purple robe
+      R: '#a78bfa', // highlight
+      c: '#f5f3ff', // page
+      b: '#3b0764'
+    },
+    tutor_writing: {
+      '.': null,
+      o: '#1f1627',
+      h: '#1f2937',
+      H: '#4b5563',
+      s: '#fbd1a2',
+      e: '#0f172a',
+      g: '#fda4af', // rose trim
+      r: '#be123c', // crimson vest/robe
+      R: '#fb7185', // highlight
+      c: '#fef9c3', // quill/parchment
+      b: '#451a03'
     }
   };
 
@@ -438,6 +490,78 @@
       '......owwo......',
       '......owwo......',
       '.....oowwoo.....',
+      '................',
+      '................'
+    ],
+    tutor_function: [
+      '....oooooooo....',
+      '...oRRRRRRRRo...',
+      '..oRRggggggRRo..',
+      '...ohHHHHHHho...',
+      '...osssssssso...',
+      '...ogegssgego...',
+      '...osssssssso...',
+      '..oocccccccccoo.',
+      '..orRRRRRRRRro..',
+      '..orRrcRRRcrro..',
+      '..orRrrrrrrrro..',
+      '...orrr..rrro...',
+      '...obb....bbo...',
+      '................',
+      '................',
+      '................'
+    ],
+    tutor_grammar: [
+      '....oooooooo....',
+      '...oHHHHHHHHo...',
+      '..oHhhhhhhhhHo..',
+      '...osssssssso...',
+      '...ogegssgego...',
+      '...osssssssso...',
+      '...ooccccccoo...',
+      '..oRrrggggrrRo..',
+      '..orRrcRRcrRro..',
+      '..orRrRRRRrRro..',
+      '..orRrrrrrrRro..',
+      '...orrr..rrro...',
+      '...obb....bbo...',
+      '................',
+      '................',
+      '................'
+    ],
+    tutor_reading: [
+      '......oooo......',
+      '....ooHHHHoo....',
+      '...oHHHHHHHHo...',
+      '..oRRggggggRRo..',
+      '...ohhhhhhhho...',
+      '...osssssssso...',
+      '...ogegssgego...',
+      '...osssssssso...',
+      '..oRrrccccrrRo..',
+      '..orRrcRRcrRro..',
+      '..orRrrrrrrRro..',
+      '...oRRr..rRRo...',
+      '...obb....bbo...',
+      '................',
+      '................',
+      '................'
+    ],
+    tutor_writing: [
+      '....oooooooo..cc',
+      '...oHHHHHHHhocoo',
+      '..oHhhhhhhhhhco.',
+      '...osssssssso...',
+      '...oseosseso....',
+      '...osssssssso...',
+      '...ooccccccoo...',
+      '..oRrRggggRrRo..',
+      '..orRrRcRRrRro..',
+      '..orRrrrrrrRro..',
+      '..orRrrrrrrRro..',
+      '...orrr..rrro...',
+      '...obb....bbo...',
+      '................',
       '................',
       '................'
     ]

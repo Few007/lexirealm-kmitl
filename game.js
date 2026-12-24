@@ -1,7 +1,7 @@
 // Exam Quest RPG — Main HTML5 Canvas Engine & HTML Overlay Controller
 (function () {
   const MAP_W = 40;
-  const MAP_H = 30;
+  const MAP_H = 36;
   const TILE = 32;
 
   // Tile types
@@ -19,18 +19,28 @@
     WALL: 10,      // Solid stone wall
     BRIDGE: 11,    // Walkable wooden bridge plank (repaired!)
     TOWER_FLOOR: 12,
-    TOWER_WALL: 13 // Solid
+    TOWER_WALL: 13, // Solid
+    ACADEMY_FLOOR: 14,
+    ACADEMY_WALL: 15,  // Solid
+    ACADEMY_DESK: 16,  // Solid
+    ACADEMY_BOARD: 17, // Solid
+    RUG_FUNC: 18,
+    RUG_GRAM: 19,
+    RUG_READ: 20,
+    RUG_WRIT: 21
   };
 
   const SOLID_TILES = new Set([
-    T.CHASM, T.WATER, T.TREE, T.BOOKSHELF, T.WALL, T.TOWER_WALL
+    T.CHASM, T.WATER, T.TREE, T.BOOKSHELF, T.WALL, T.TOWER_WALL,
+    T.ACADEMY_WALL, T.ACADEMY_DESK, T.ACADEMY_BOARD
   ]);
 
   const ZONE_META = {
     function: { label: '🔥 หมู่บ้านแคมป์ไฟ (Function)', short: 'Func', color: '#f59e0b' },
     grammar: { label: '🌲 ป่าไวยากรณ์ (Grammar)', short: 'Gram', color: '#10b981' },
     reading: { label: '📚 หอสมุดโบราณ (Reading)', short: 'Read', color: '#8b5cf6' },
-    writing: { label: '🌉 สะพานขาด & หอคอย (Writing)', short: 'Writ', color: '#f43f5e' }
+    writing: { label: '🌉 สะพานขาด & หอคอย (Writing)', short: 'Writ', color: '#f43f5e' },
+    study: { label: '🎓 ลานศึกษาศาสตร์ (Study Zone)', short: 'Study', color: '#38bdf8' }
   };
 
   const TYPE_LABELS = {
@@ -45,8 +55,17 @@
     function: { x: 20, y: 15 },
     grammar: { x: 20, y: 9 },
     reading: { x: 29, y: 15 },
-    writing: { x: 12, y: 15 }
+    writing: { x: 12, y: 15 },
+    study: { x: 20, y: 24 }
   };
+
+  // Dedicated Study Zone teacher NPCs (non-exam tutors, mapped to lessons.json)
+  const TUTOR_DEFS = [
+    { id: 'study_function', x: 14, y: 25, zone: 'function' },
+    { id: 'study_grammar',  x: 26, y: 25, zone: 'grammar' },
+    { id: 'study_reading',  x: 14, y: 31, zone: 'reading' },
+    { id: 'study_writing',  x: 26, y: 31, zone: 'writing' }
+  ];
 
   // Fixed entity placements mapped to questions.json keys
   const ENTITY_DEFS = [
@@ -82,15 +101,21 @@
 
   // State
   let questions = {};
+  let lessons = {};
   let map = [];
   let entities = [];
+  let tutors = [];
   let particles = [];
   let floatingTexts = [];
   let clearedSet = new Set();
+  let studiedSet = new Set();
   let attemptedWrongSet = new Set();
   let mistakeLog = [];
   let activeQuestionId = null;
   let questionAnsweredState = null; // 'correct' | 'wrong' | null
+  let activeTutor = null;
+  let lessonSlideIndex = 0;
+  let lessonPracticeAnswered = false;
   let score = 0;
   let maxScore = 80;
   let totalTimeSeconds = 300;
@@ -130,6 +155,7 @@
   const $hudZone = document.getElementById('hud-zone');
   const $hudScore = document.getElementById('hud-score');
   const $hudTimer = document.getElementById('hud-timer');
+  const $hudTimerPause = document.getElementById('hud-timer-pause');
   const $hudProgress = document.getElementById('hud-progress');
   const $hudRoomCode = document.getElementById('hud-room-code');
   const $syncDot = document.getElementById('sync-dot');
@@ -140,6 +166,7 @@
   const $startModal = document.getElementById('start-modal');
   const $startRoomInput = document.getElementById('start-room-input');
   const $questionModal = document.getElementById('question-modal');
+  const $lessonModal = document.getElementById('lesson-modal');
   const $grimoireModal = document.getElementById('grimoire-modal');
   const $qrModal = document.getElementById('qr-modal');
   const $endModal = document.getElementById('end-modal');
@@ -183,21 +210,89 @@
     map[11][14] = T.GRASS; map[11][26] = T.GRASS;
     map[21][14] = T.GRASS; map[21][26] = T.GRASS;
 
-    // South decorative pond & trees
+    // South: Dedicated Study Zone (Academy Courtyard, x: 11..29, y: 23..33)
+    for (let y = 23; y <= 33; y++) {
+      for (let x = 11; x <= 29; x++) {
+        map[y][x] = T.ACADEMY_FLOOR;
+      }
+    }
+    // Academy walls
+    for (let x = 11; x <= 29; x++) {
+      map[23][x] = T.ACADEMY_WALL;
+      map[33][x] = T.ACADEMY_WALL;
+    }
+    for (let y = 23; y <= 33; y++) {
+      map[y][11] = T.ACADEMY_WALL;
+      map[y][29] = T.ACADEMY_WALL;
+    }
+    // South path connecting Village Campfire to Academy entrance
+    for (let y = 21; y <= 23; y++) {
+      map[y][19] = T.PATH;
+      map[y][20] = T.PATH;
+      map[y][21] = T.PATH;
+    }
+    // Grand doorway carpet runner & cross aisle
+    for (let y = 23; y <= 32; y++) {
+      map[y][20] = T.CARPET;
+    }
+    for (let x = 18; x <= 22; x++) {
+      map[28][x] = T.CARPET;
+    }
+
+    // 4 color-coded subject alcoves inside the Academy
+    // Top-Left: Function (Amber)
     for (let y = 24; y <= 27; y++) {
-      for (let x = 16; x <= 24; x++) {
-        if ((x === 16 || x === 24) && (y === 24 || y === 27)) continue;
+      for (let x = 12; x <= 17; x++) map[y][x] = T.RUG_FUNC;
+    }
+    map[24][12] = T.ACADEMY_BOARD;
+    map[24][13] = T.ACADEMY_BOARD;
+    map[26][12] = T.ACADEMY_DESK;
+    map[27][12] = T.ACADEMY_DESK;
+
+    // Top-Right: Grammar (Green)
+    for (let y = 24; y <= 27; y++) {
+      for (let x = 23; x <= 28; x++) map[y][x] = T.RUG_GRAM;
+    }
+    map[24][27] = T.ACADEMY_BOARD;
+    map[24][28] = T.ACADEMY_BOARD;
+    map[26][28] = T.ACADEMY_DESK;
+    map[27][28] = T.ACADEMY_DESK;
+
+    // Bottom-Left: Reading (Purple)
+    for (let y = 29; y <= 32; y++) {
+      for (let x = 12; x <= 17; x++) map[y][x] = T.RUG_READ;
+    }
+    map[30][12] = T.ACADEMY_BOARD;
+    map[31][12] = T.ACADEMY_BOARD;
+    map[32][12] = T.ACADEMY_DESK;
+    map[32][13] = T.ACADEMY_DESK;
+
+    // Bottom-Right: Writing (Rose)
+    for (let y = 29; y <= 32; y++) {
+      for (let x = 23; x <= 28; x++) map[y][x] = T.RUG_WRIT;
+    }
+    map[30][28] = T.ACADEMY_BOARD;
+    map[31][28] = T.ACADEMY_BOARD;
+    map[32][27] = T.ACADEMY_DESK;
+    map[32][28] = T.ACADEMY_DESK;
+
+    // Twin decorative garden ponds flanking the Academy
+    for (let y = 26; y <= 29; y++) {
+      for (let x = 3; x <= 7; x++) {
+        if ((x === 3 || x === 7) && (y === 26 || y === 29)) continue;
+        map[y][x] = T.WATER;
+      }
+      for (let x = 33; x <= 37; x++) {
+        if ((x === 33 || x === 37) && (y === 26 || y === 29)) continue;
         map[y][x] = T.WATER;
       }
     }
-    for (let x = 2; x <= 12; x += 3) {
-      map[25][x] = T.TREE;
-      map[27][x + 1] = T.TREE;
-    }
-    for (let x = 27; x <= 37; x += 3) {
-      map[24][x] = T.TREE;
-      map[26][x - 1] = T.TREE;
-    }
+    // Decorative lawn trees framing the Academy grounds
+    const southTrees = [
+      [2, 24], [5, 24], [8, 25], [2, 31], [5, 32], [8, 33],
+      [32, 25], [35, 24], [38, 24], [32, 33], [35, 32], [38, 31]
+    ];
+    for (const [tx, ty] of southTrees) map[ty][tx] = T.TREE;
 
     // Paths connecting the 4 zones
     // North path to Forest
@@ -257,7 +352,7 @@
     }
     // Top/bottom scenic wall caps beside chasm so bridge feels like the main path
     for (let y = 1; y <= 8; y++) map[y][9] = T.TREE;
-    for (let y = 23; y <= 28; y++) map[y][9] = T.TREE;
+    for (let y = 23; y <= 34; y++) map[y][9] = T.TREE;
 
     // Bridge approach chasm prevents bypassing the bridge along row 13
     // (players repair columns 11 -> 10 -> 9 -> 8 on rows 14 & 15)
@@ -291,9 +386,16 @@
         cleared: false
       };
     });
+    tutors = TUTOR_DEFS.map((def, idx) => ({
+      ...def,
+      kind: 'tutor',
+      lesson: lessons[def.id] || null,
+      bobOffset: idx * 1.15
+    }));
   }
 
   function getZoneAtTile(tx, ty) {
+    if (ty >= 23 && tx >= 10 && tx <= 30) return 'study';
     if (ty <= 10 && tx >= 10) return 'grammar';
     if (tx >= 28) return 'reading';
     if (tx <= 12) return 'writing';
@@ -367,11 +469,14 @@
         y: player.y - 28,
         text: ZONE_META[zone].short === 'Func' ? 'Village Campfire' :
               ZONE_META[zone].short === 'Gram' ? 'Forest of Tenses' :
-              ZONE_META[zone].short === 'Read' ? 'Ancient Library' : 'Broken Bridge & Tower',
-        color: '#fef08a',
-        life: 1.5
+              ZONE_META[zone].short === 'Read' ? 'Ancient Library' :
+              ZONE_META[zone].short === 'Study' ? 'Study Academy (พักเวลาสอบ)' : 'Broken Bridge & Tower',
+        color: ZONE_META[zone].short === 'Study' ? '#7dd3fc' : '#fef08a',
+        life: 1.6
       });
     }
+    const timerPaused = zone === 'study' || !$lessonModal.classList.contains('hidden');
+    $hudTimerPause.classList.toggle('hidden', !timerPaused);
     $hudZone.textContent = ZONE_META[zone].label;
     $hudScore.textContent = `${score}/${maxScore}`;
     $hudTimer.textContent = `${formatTime(elapsedSeconds)} / ${formatTime(totalTimeSeconds)}`;
@@ -395,6 +500,11 @@
         chip.textContent = labels[z];
         chip.classList.toggle('done', counts[z] >= 5);
       }
+    }
+    const studyChip = document.getElementById('chip-study');
+    if (studyChip) {
+      studyChip.textContent = `🎓 เรียน ${studiedSet.size}/4`;
+      studyChip.classList.toggle('done', studiedSet.size >= 4);
     }
 
     // Grimoire badge
@@ -427,6 +537,16 @@
   function findNearestInteractable(maxDist = 56) {
     let best = null;
     let bestDist = maxDist;
+    for (const tutor of tutors) {
+      if (!tutor.lesson) continue;
+      const ex = (tutor.x + 0.5) * TILE;
+      const ey = (tutor.y + 0.5) * TILE;
+      const d = Math.hypot(player.x - ex, player.y - ey);
+      if (d < bestDist) {
+        best = tutor;
+        bestDist = d;
+      }
+    }
     for (const ent of entities) {
       if (ent.cleared) continue;
       // For bridge signs, allow interacting directly from the chasm edge (row 14/15)
@@ -449,14 +569,179 @@
   }
 
   function tryInteract(specificEnt = null) {
-    if (!started || !$questionModal.classList.contains('hidden') || !$grimoireModal.classList.contains('hidden')) return;
+    if (!started || !$questionModal.classList.contains('hidden') || !$lessonModal.classList.contains('hidden') || !$grimoireModal.classList.contains('hidden')) return;
     const ent = specificEnt || findNearestInteractable(58);
-    if (!ent || ent.cleared || !ent.question) return;
+    if (!ent) return;
+    if (ent.kind === 'tutor') {
+      if (ent.lesson) openLesson(ent);
+      return;
+    }
+    if (ent.cleared || !ent.question) return;
     if (ent.kind === 'bridge' && !canAccessBridge(ent)) {
       showToast('ซ่อมแผ่นสะพานก่อนหน้าให้เสร็จก่อนนะ!', 'error');
       return;
     }
     openQuestion(ent);
+  }
+
+  // Study Lesson Modal Controller
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function openLesson(tutor) {
+    activeTutor = tutor;
+    lessonSlideIndex = 0;
+    lessonPracticeAnswered = false;
+    audio.openDialog();
+
+    const lesson = tutor.lesson;
+    document.getElementById('l-sprite').src = window.PixelSprites.toDataURL(lesson.spriteType || 'tutor_function', 3);
+    const zTag = document.getElementById('l-zone-tag');
+    zTag.className = `tag ${lesson.zone}`;
+    zTag.textContent = lesson.zone.toUpperCase();
+    document.getElementById('l-role-tag').textContent = 'TEACHER';
+    document.getElementById('l-teacher-name').textContent = lesson.teacherName;
+    document.getElementById('l-course-title').textContent = lesson.title;
+
+    renderLessonSlide();
+    $lessonModal.classList.remove('hidden');
+    walkTarget = null;
+    keys.clear();
+  }
+
+  function renderLessonSlide() {
+    if (!activeTutor || !activeTutor.lesson) return;
+    const lesson = activeTutor.lesson;
+    const slides = lesson.slides || [];
+    const hasPractice = !!lesson.practice;
+    const totalPages = slides.length + (hasPractice ? 1 : 0);
+    lessonSlideIndex = Math.max(0, Math.min(totalPages - 1, lessonSlideIndex));
+    const isPractice = hasPractice && lessonSlideIndex === slides.length;
+    lessonPracticeAnswered = false;
+
+    // Progress dots
+    const $dots = document.getElementById('l-progress-dots');
+    $dots.innerHTML = '';
+    for (let i = 0; i < totalPages; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'ldot';
+      if (hasPractice && i === slides.length) dot.classList.add('practice-dot');
+      if (i < lessonSlideIndex) dot.classList.add('done');
+      if (i === lessonSlideIndex) dot.classList.add('active');
+      dot.title = hasPractice && i === slides.length ? 'แบบฝึกหัดเช็กความเข้าใจ' : `หัวข้อที่ ${i + 1}`;
+      dot.addEventListener('click', () => {
+        lessonSlideIndex = i;
+        renderLessonSlide();
+      });
+      $dots.appendChild(dot);
+    }
+
+    const $content = document.getElementById('l-content');
+    if (!isPractice) {
+      const slide = slides[lessonSlideIndex];
+      $content.innerHTML = `
+        ${lessonSlideIndex === 0 && lesson.intro ? `<div class="lesson-intro-banner">💬 ${escapeHTML(lesson.intro)}</div>` : ''}
+        <h4 class="lesson-slide-title">${escapeHTML(slide.title)}</h4>
+        ${slide.keyword ? `<div class="lesson-meta-row"><span class="lesson-keyword-pill">🔑 Keyword: ${escapeHTML(slide.keyword)}</span></div>` : ''}
+        ${slide.formula ? `<div class="lesson-formula-box">📌 สูตร / โครงสร้าง: ${escapeHTML(slide.formula)}</div>` : ''}
+        ${slide.note ? `<p class="lesson-note">${escapeHTML(slide.note)}</p>` : ''}
+        ${slide.example ? `<div class="lesson-example-box"><strong>ตัวอย่าง:</strong>\n${escapeHTML(slide.example)}</div>` : ''}
+        ${slide.tip ? `<div class="lesson-tip-box">💡 ทริกจำง่าย: ${escapeHTML(slide.tip)}</div>` : ''}
+      `;
+    } else {
+      const p = lesson.practice;
+      const keysLabel = ['A', 'B', 'C', 'D'];
+      $content.innerHTML = `
+        <div class="lesson-practice-badge">🎯 MINI CHECK — ทบทวนก่อนลงสนามจริง (ไม่หักคะแนน)</div>
+        <p class="question-text" style="margin-bottom:12px;">${escapeHTML(p.question)}</p>
+        <div class="choices-grid" id="l-practice-choices"></div>
+        <div id="l-practice-feedback" class="lesson-practice-feedback hidden"></div>
+      `;
+      const $choices = document.getElementById('l-practice-choices');
+      const $fb = document.getElementById('l-practice-feedback');
+      p.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-key">${keysLabel[idx]}</span><span>${escapeHTML(choice)}</span>`;
+        btn.addEventListener('click', () => {
+          if (lessonPracticeAnswered) return;
+          lessonPracticeAnswered = true;
+          const ok = choice === p.answer;
+          const all = $choices.querySelectorAll('.choice-btn');
+          all.forEach((b, j) => {
+            b.disabled = true;
+            if (p.choices[j] === p.answer) b.classList.add('correct');
+          });
+          $fb.classList.remove('hidden', 'correct', 'wrong');
+          if (ok) {
+            audio.correct();
+            $fb.classList.add('correct');
+            $fb.innerHTML = `<strong>✅ เยี่ยมมาก!</strong> ${escapeHTML(p.explain)}`;
+          } else {
+            audio.wrong();
+            btn.classList.add('wrong');
+            $fb.classList.add('wrong');
+            $fb.innerHTML = `<strong>❌ ยังไม่ถูกนะ:</strong> ${escapeHTML(p.explain)} <button type="button" id="btn-l-retry-practice" class="pixel-btn gold" style="margin-left:8px;padding:3px 10px;font-size:12px;">ลองใหม่</button>`;
+            const retryBtn = document.getElementById('btn-l-retry-practice');
+            if (retryBtn) retryBtn.addEventListener('click', () => renderLessonSlide());
+          }
+        });
+        $choices.appendChild(btn);
+      });
+    }
+
+    const isFirst = lessonSlideIndex === 0;
+    const isLast = lessonSlideIndex === totalPages - 1;
+    document.getElementById('btn-l-prev').disabled = isFirst;
+    document.getElementById('btn-l-prev').style.opacity = isFirst ? '0.45' : '1';
+    document.getElementById('l-page-label').textContent = isPractice
+      ? `${lessonSlideIndex + 1} / ${totalPages} (ฝึก)`
+      : `${lessonSlideIndex + 1} / ${totalPages}`;
+    document.getElementById('btn-l-next').classList.toggle('hidden', isLast);
+    document.getElementById('btn-l-finish').classList.toggle('hidden', !isLast);
+    document.getElementById('btn-l-warp').classList.toggle('hidden', !isLast);
+    document.getElementById('btn-l-warp').textContent = `▶ ไปลุยโซน ${ZONE_META[lesson.zone].short}`;
+  }
+
+  function completeLesson(warpAfter = false) {
+    if (!activeTutor || !activeTutor.lesson) return;
+    const zone = activeTutor.lesson.zone;
+    const firstTime = !studiedSet.has(zone);
+    studiedSet.add(zone);
+    if (firstTime) {
+      audio.victory();
+      spawnParticles((activeTutor.x + 0.5) * TILE, (activeTutor.y + 0.5) * TILE, '#38bdf8', 20);
+      floatingTexts.push({
+        x: (activeTutor.x + 0.5) * TILE,
+        y: activeTutor.y * TILE,
+        text: `🎓 เรียนจบ ${ZONE_META[zone].short}!`,
+        color: '#7dd3fc',
+        life: 1.8
+      });
+      showToast(`เรียนจบหัวข้อ ${ZONE_META[zone].short} แล้ว! (${studiedSet.size}/4)`, 'success');
+    }
+    closeLessonModal();
+    updateHUD();
+    if (warpAfter && WARP_POINTS[zone]) {
+      const wp = WARP_POINTS[zone];
+      player.x = (wp.x + 0.5) * TILE;
+      player.y = (wp.y + 0.5) * TILE;
+      walkTarget = null;
+      spawnParticles(player.x, player.y, '#60a5fa', 14);
+      showToast(`วาร์ปไปลุยข้อสอบ ${ZONE_META[zone].label}!`);
+    }
+  }
+
+  function closeLessonModal() {
+    $lessonModal.classList.add('hidden');
+    activeTutor = null;
+    lessonPracticeAnswered = false;
   }
 
   function formatQuestionHTML(text) {
@@ -714,6 +999,7 @@
     elapsedSeconds = 0;
     finished = false;
     clearedSet.clear();
+    studiedSet.clear();
     attemptedWrongSet.clear();
     mistakeLog = [];
     particles = [];
@@ -727,6 +1013,7 @@
     if (resetRemote && syncClient) syncClient.resetRoom();
     $endModal.classList.add('hidden');
     $questionModal.classList.add('hidden');
+    $lessonModal.classList.add('hidden');
     updateHUD();
     renderGrimoire();
     showToast('เริ่มรอบใหม่แล้ว! ขอให้โชคดี 🎉', 'success');
@@ -752,11 +1039,14 @@
   function update(dt) {
     animTime += dt;
 
-    if (started && !finished && $questionModal.classList.contains('hidden') && $grimoireModal.classList.contains('hidden') && $qrModal.classList.contains('hidden')) {
-      elapsedSeconds += dt;
-      if (elapsedSeconds >= totalTimeSeconds) {
-        elapsedSeconds = totalTimeSeconds;
-        finishGame(false);
+    if (started && !finished && $questionModal.classList.contains('hidden') && $lessonModal.classList.contains('hidden') && $grimoireModal.classList.contains('hidden') && $qrModal.classList.contains('hidden')) {
+      const currentZone = getZoneAtTile(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
+      if (currentZone !== 'study') {
+        elapsedSeconds += dt;
+        if (elapsedSeconds >= totalTimeSeconds) {
+          elapsedSeconds = totalTimeSeconds;
+          finishGame(false);
+        }
       }
 
       let mx = 0;
@@ -802,7 +1092,13 @@
 
       // Check interact prompt
       const near = findNearestInteractable(58);
-      if (near && !near.cleared) {
+      if (near && near.kind === 'tutor' && near.lesson) {
+        const done = studiedSet.has(near.zone);
+        $interactPrompt.textContent = done
+          ? `📖 กด [E / Space] ทบทวนกับ ${near.lesson.teacherName}`
+          : `🎓 กด [E / Space] เพื่อเรียนกับ ${near.lesson.teacherName}`;
+        $interactPrompt.classList.remove('hidden');
+      } else if (near && !near.cleared) {
         const name = near.question ? near.question.monsterName : '';
         $interactPrompt.textContent = near.kind === 'bridge'
           ? `🔧 กด [E / Space] เพื่อซ่อม ${name}`
@@ -1014,6 +1310,91 @@
           ctx.fillRect(sx, sy, TILE, 5);
         }
         break;
+
+      case T.ACADEMY_FLOOR:
+        ctx.fillStyle = (tx + ty) % 2 === 0 ? '#e5d5b5' : '#dac7a3';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.strokeStyle = 'rgba(120, 82, 42, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx + 0.5, sy + 0.5, TILE - 1, TILE - 1);
+        break;
+
+      case T.ACADEMY_WALL:
+        ctx.fillStyle = '#1e3a5f';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#2b507f';
+        ctx.fillRect(sx + 2, sy + 2, 13, 12);
+        ctx.fillRect(sx + 17, sy + 2, 13, 12);
+        ctx.fillRect(sx + 8, sy + 17, 16, 12);
+        if (ty === 23) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(sx, sy, TILE, 4);
+        }
+        break;
+
+      case T.ACADEMY_DESK:
+        ctx.fillStyle = '#d4c19e';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        // Wooden desk top
+        ctx.fillStyle = '#5c341d';
+        ctx.fillRect(sx + 2, sy + 6, TILE - 4, 22);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(sx + 3, sy + 7, TILE - 6, 16);
+        // Open notebook on desk
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(sx + 9, sy + 10, 14, 9);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(sx + 15, sy + 10, 2, 9);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(sx + 11, sy + 12, 3, 1);
+        ctx.fillRect(sx + 18, sy + 12, 3, 1);
+        ctx.fillRect(sx + 11, sy + 15, 3, 1);
+        ctx.fillRect(sx + 18, sy + 15, 3, 1);
+        break;
+
+      case T.ACADEMY_BOARD:
+        ctx.fillStyle = '#5c341d';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(sx + 3, sy + 4, TILE - 6, 22);
+        // Chalk writing strokes
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.8)';
+        ctx.fillRect(sx + 6, sy + 9, 14, 2);
+        ctx.fillRect(sx + 6, sy + 14, 18, 2);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.fillRect(sx + 6, sy + 19, 10, 2);
+        // Chalk ledge
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(sx + 2, sy + 26, TILE - 4, 4);
+        break;
+
+      case T.RUG_FUNC:
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = (tx + ty) % 2 === 0 ? '#d97706' : '#c96c07';
+        ctx.fillRect(sx + 2, sy + 2, TILE - 4, TILE - 4);
+        break;
+
+      case T.RUG_GRAM:
+        ctx.fillStyle = '#047857';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = (tx + ty) % 2 === 0 ? '#059669' : '#04855d';
+        ctx.fillRect(sx + 2, sy + 2, TILE - 4, TILE - 4);
+        break;
+
+      case T.RUG_READ:
+        ctx.fillStyle = '#5b21b6';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = (tx + ty) % 2 === 0 ? '#7c3aed' : '#6d28d9';
+        ctx.fillRect(sx + 2, sy + 2, TILE - 4, TILE - 4);
+        break;
+
+      case T.RUG_WRIT:
+        ctx.fillStyle = '#9f1239';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        ctx.fillStyle = (tx + ty) % 2 === 0 ? '#be123c' : '#ad1036';
+        ctx.fillRect(sx + 2, sy + 2, TILE - 4, TILE - 4);
+        break;
     }
   }
 
@@ -1045,6 +1426,72 @@
     ctx.fillRect(cx - 6, cy - h1 + 2, 12, h1 - 2);
     ctx.fillStyle = '#fde047';
     ctx.fillRect(cx - 3, cy - h2, 6, h2 + 2);
+  }
+
+  function drawStudyCenterpiece(camX, camY) {
+    const cx = 20.5 * TILE - camX;
+    const cy = 28.5 * TILE - camY;
+    const pulse = 0.9 + Math.sin(animTime * 4) * 0.1;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 74 * pulse);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+    grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.12)');
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 74 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing compass emblem on the floor (walkable!)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTutor(tutor, camX, camY) {
+    const ex = (tutor.x + 0.5) * TILE - camX;
+    const ey = (tutor.y + 0.5) * TILE - camY;
+    const bob = Math.sin(animTime * 3.5 + tutor.bobOffset) * 2;
+    const done = studiedSet.has(tutor.zone);
+
+    // Subtle glowing study ring
+    ctx.strokeStyle = done ? 'rgba(52, 211, 153, 0.65)' : 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + 13, 15, 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + 13, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const spriteKey = tutor.lesson ? tutor.lesson.spriteType : 'tutor_function';
+    const spr = window.PixelSprites.get(spriteKey, 2);
+    ctx.drawImage(spr, Math.round(ex - 16), Math.round(ey - 18 + bob));
+
+    ctx.font = 'bold 11px "Noto Sans Thai", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = done ? '#34d399' : '#7dd3fc';
+    ctx.fillText(done ? '✓ 📖' : '📖', ex, ey - 24 + bob);
+
+    const shortName = tutor.lesson ? tutor.lesson.teacherName.split(' (')[0] : tutor.zone;
+    const tw = ctx.measureText(shortName).width + 10;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(ex - tw / 2, ey + 16, tw, 16);
+    ctx.strokeStyle = ZONE_META[tutor.zone].color;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ex - tw / 2, ey + 16, tw, 16);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(shortName, ex, ey + 24);
   }
 
   function drawZoneSign(x, y, text, color, camX, camY) {
@@ -1147,7 +1594,15 @@
       [T.WALL]: '#334155',
       [T.BRIDGE]: '#d97706',
       [T.TOWER_FLOOR]: '#57534e',
-      [T.TOWER_WALL]: '#4338ca'
+      [T.TOWER_WALL]: '#4338ca',
+      [T.ACADEMY_FLOOR]: '#dac7a3',
+      [T.ACADEMY_WALL]: '#1e3a5f',
+      [T.ACADEMY_DESK]: '#92400e',
+      [T.ACADEMY_BOARD]: '#14532d',
+      [T.RUG_FUNC]: '#d97706',
+      [T.RUG_GRAM]: '#059669',
+      [T.RUG_READ]: '#7c3aed',
+      [T.RUG_WRIT]: '#be123c'
     };
 
     for (let y = 0; y < MAP_H; y++) {
@@ -1155,6 +1610,12 @@
         miniCtx.fillStyle = colors[map[y][x]] || '#000';
         miniCtx.fillRect(x * tw, y * th, Math.ceil(tw), Math.ceil(th));
       }
+    }
+
+    // Tutor dots (sky blue / green when studied)
+    for (const tutor of tutors) {
+      miniCtx.fillStyle = studiedSet.has(tutor.zone) ? '#34d399' : '#38bdf8';
+      miniCtx.fillRect(tutor.x * tw, tutor.y * th, Math.max(4, tw), Math.max(4, th));
     }
 
     // Entity dots
@@ -1189,14 +1650,20 @@
       }
     }
 
-    // Campfire centerpiece
+    // Campfire centerpiece & Study Academy centerpiece
     drawCampfire(camX, camY);
+    drawStudyCenterpiece(camX, camY);
 
     // Zone directional signs
     drawZoneSign(20.5, 10.6, '▲ ป่าไวยากรณ์ (Grammar)', '#10b981', camX, camY);
     drawZoneSign(27.2, 13.0, 'หอสมุด (Reading) ▶', '#a855f7', camX, camY);
     drawZoneSign(13.2, 12.8, '◀ สะพานขาด (Writing)', '#f43f5e', camX, camY);
     drawZoneSign(4.5, 10.1, '🏰 Writing Tower', '#fbbf24', camX, camY);
+    drawZoneSign(20.5, 22.1, '▼ โซนการเรียน (Study Zone • พักเวลา)', '#38bdf8', camX, camY);
+    drawZoneSign(15.5, 24.4, '1. Function', '#f59e0b', camX, camY);
+    drawZoneSign(25.5, 24.4, '2. Grammar', '#10b981', camX, camY);
+    drawZoneSign(15.5, 29.4, '3. Reading', '#a855f7', camX, camY);
+    drawZoneSign(25.5, 29.4, '4. Writing', '#f43f5e', camX, camY);
 
     // Walk target ripple
     if (walkTarget) {
@@ -1209,9 +1676,10 @@
       ctx.stroke();
     }
 
-    // Draw entities & player sorted by Y for proper RPG depth
+    // Draw entities, tutors & player sorted by Y for proper RPG depth
     const drawList = [
       ...entities.map((ent) => ({ y: ent.y * TILE, draw: () => drawEntity(ent, camX, camY) })),
+      ...tutors.map((t) => ({ y: t.y * TILE, draw: () => drawTutor(t, camX, camY) })),
       { y: player.y - 10, draw: () => drawPlayer(camX, camY) }
     ].sort((a, b) => a.y - b.y);
     drawList.forEach((item) => item.draw());
@@ -1275,6 +1743,40 @@
         return;
       }
 
+      if (!$lessonModal.classList.contains('hidden')) {
+        const slides = activeTutor?.lesson?.slides || [];
+        const hasPractice = !!activeTutor?.lesson?.practice;
+        const totalPages = slides.length + (hasPractice ? 1 : 0);
+        const isPractice = hasPractice && lessonSlideIndex === slides.length;
+        if (ev.code === 'Escape') {
+          closeLessonModal();
+          return;
+        }
+        if (isPractice && !lessonPracticeAnswered) {
+          const keyMap = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, KeyA: 0, KeyB: 1, KeyC: 2, KeyD: 3 };
+          if (ev.code in keyMap) {
+            const btn = document.querySelectorAll('#l-practice-choices .choice-btn')[keyMap[ev.code]];
+            if (btn) btn.click();
+            return;
+          }
+        }
+        if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') {
+          if (lessonSlideIndex > 0) { lessonSlideIndex--; renderLessonSlide(); }
+          return;
+        }
+        if (ev.code === 'ArrowRight' || ev.code === 'KeyD') {
+          if (lessonSlideIndex < totalPages - 1) { lessonSlideIndex++; renderLessonSlide(); }
+          return;
+        }
+        if (ev.code === 'Enter' || ev.code === 'Space') {
+          ev.preventDefault();
+          if (lessonSlideIndex < totalPages - 1) { lessonSlideIndex++; renderLessonSlide(); }
+          else completeLesson(false);
+          return;
+        }
+        return;
+      }
+
       if (ev.code === 'Escape') {
         $grimoireModal.classList.add('hidden');
         $qrModal.classList.add('hidden');
@@ -1304,11 +1806,30 @@
 
     // Canvas click-to-move / click-to-interact
     canvas.addEventListener('pointerdown', (ev) => {
-      if (!started || !$questionModal.classList.contains('hidden') || !$grimoireModal.classList.contains('hidden')) return;
+      if (!started || !$questionModal.classList.contains('hidden') || !$lessonModal.classList.contains('hidden') || !$grimoireModal.classList.contains('hidden')) return;
       const rect = canvas.getBoundingClientRect();
       const { camX, camY } = getCamera();
       const wx = ev.clientX - rect.left + camX;
       const wy = ev.clientY - rect.top + camY;
+
+      // Did user click on a Study Zone teacher NPC?
+      const clickedTutor = tutors.find((t) => {
+        if (!t.lesson) return false;
+        return Math.hypot(wx - (t.x + 0.5) * TILE, wy - (t.y + 0.5) * TILE) < 28;
+      });
+      if (clickedTutor) {
+        const dist = Math.hypot(player.x - (clickedTutor.x + 0.5) * TILE, player.y - (clickedTutor.y + 0.5) * TILE);
+        if (dist < 68) {
+          tryInteract(clickedTutor);
+        } else {
+          walkTarget = {
+            x: (clickedTutor.x + 0.5) * TILE,
+            y: (clickedTutor.y + 1.1) * TILE,
+            ent: clickedTutor
+          };
+        }
+        return;
+      }
 
       // Did user click on an entity?
       const clickedEnt = entities.find((ent) => {
@@ -1399,6 +1920,25 @@
       if (ent) openQuestion(ent);
     });
 
+    // Lesson modal buttons
+    document.getElementById('btn-close-lesson').addEventListener('click', closeLessonModal);
+    document.getElementById('btn-l-prev').addEventListener('click', () => {
+      if (lessonSlideIndex > 0) {
+        lessonSlideIndex--;
+        renderLessonSlide();
+      }
+    });
+    document.getElementById('btn-l-next').addEventListener('click', () => {
+      const slides = activeTutor?.lesson?.slides || [];
+      const total = slides.length + (activeTutor?.lesson?.practice ? 1 : 0);
+      if (lessonSlideIndex < total - 1) {
+        lessonSlideIndex++;
+        renderLessonSlide();
+      }
+    });
+    document.getElementById('btn-l-finish').addEventListener('click', () => completeLesson(false));
+    document.getElementById('btn-l-warp').addEventListener('click', () => completeLesson(true));
+
     // Grimoire modal
     document.getElementById('btn-close-grimoire').addEventListener('click', () => {
       $grimoireModal.classList.add('hidden');
@@ -1454,10 +1994,14 @@
     document.getElementById('start-hero-img').src = window.PixelSprites.toDataURL('hero', 4);
 
     try {
-      const res = await fetch('questions.json', { cache: 'no-store' });
-      questions = await res.json();
+      const [qRes, lRes] = await Promise.all([
+        fetch('questions.json', { cache: 'no-store' }),
+        fetch('lessons.json', { cache: 'no-store' })
+      ]);
+      questions = await qRes.json();
+      lessons = await lRes.json();
     } catch (err) {
-      showToast('โหลด questions.json ไม่สำเร็จ กรุณารันผ่าน node server.js', 'error');
+      showToast('โหลดข้อมูลบทเรียน/ข้อสอบไม่สำเร็จ กรุณารันผ่าน node server.js', 'error');
       console.error(err);
     }
 

@@ -1,0 +1,238 @@
+{
+  "study_function": {
+    "zone": "function",
+    "teacherName": "อ.มิร่า (Prof. Mira)",
+    "role": "ครูผู้สอนบทสนทนา — Function",
+    "spriteType": "tutor_function",
+    "title": "บทเรียนที่ 1: Function (บทสนทนา)",
+    "intro": "ยินดีต้อนรับสู่คลาส Function! ในข้อสอบบทสนทนา หัวใจสำคัญคือการดู 'สถานการณ์' และ 'ประโยคก่อน-หลัง' ให้เข้าใจเจตนาของผู้พูดครับ/ค่ะ",
+    "slides": [
+      {
+        "title": "1. การตอบรับคำขอร้อง (Would you mind...?)",
+        "keyword": "Would you mind + V.ing?",
+        "formula": "ตกลงช่วยได้ = Not at all. / Of course not.",
+        "note": "คำว่า 'Would you mind...?' แปลว่า 'คุณจะรังเกียจไหมถ้า...' ดังนั้นหากต้องการตอบตกลงช่วย ต้องตอบเชิงปฏิเสธว่า 'ไม่รังเกียจเลย' (Not at all.) ระวังอย่าเผลอตอบ 'Yes, I do.' เพราะจะแปลว่ารังเกียจ/ไม่ทำให้!",
+        "example": "A: Would you mind opening the window?\nB: Not at all. I'll do it right away. (ไม่เลย เดี๋ยวเปิดให้ทันที)",
+        "tip": "จำสั้น ๆ: เจอ mind → ตอบ Not at all = ยินดีช่วย!"
+      },
+      {
+        "title": "2. การให้กำลังใจ (Encouraging)",
+        "keyword": "nervous, worried, stressed, upset",
+        "formula": "Take it easy. / Don't worry. / You've got this!",
+        "note": "เมื่ออีกฝ่ายรู้สึกกังวลหรือเครียด (เช่น ก่อนสอบ) ต้องเลือกสำนวนปลอบใจและให้กำลังใจ ส่วน 'Never mind.' ใช้ตอบคำขอโทษ และ 'Help yourself.' ใช้เชิญทานอาหาร/หยิบของตามสบาย",
+        "example": "A: I'm really nervous about the presentation.\nB: Take it easy. You've prepared so well! (ใจเย็น ๆ เธอเตรียมตัวมาดีมากแล้ว)",
+        "tip": "ตัดช้อยส์ที่ไม่ตรงอารมณ์ผู้พูด เช่น คำพูดประชด (It serves you right = สมน้ำหน้า)"
+      },
+      {
+        "title": "3. บทสนทนาการซื้อขาย (Shopping Dialogue)",
+        "keyword": "How much (ราคา) • How many (จำนวน) • I'll take...",
+        "formula": "ถามราคา = How much is...? | ถามจำนวน = How many + N.พหูพจน์",
+        "note": "เทคนิคทำข้อสอบช่องว่างตรงกลางคืออ่าน 'ประโยคถัดไป' เสมอ ถ้าลูกค้าตอบว่า 'I'll take two, please.' แปลว่าประโยคก่อนหน้าต้องถามจำนวนชิ้น (How many would you like?)",
+        "example": "Customer: How much is this notebook?\nMerchant: It's 40 coins. How many would you like?\nCustomer: I'll take two, please.",
+        "tip": "มองหาคำบอกจำนวน (two, three, a pair of) หลังช่องว่าง"
+      },
+      {
+        "title": "4. การตอบคำขอโทษและการบอกทาง",
+        "keyword": "I'm sorry / Excuse me  •  how to get to / where is...?",
+        "formula": "รับคำขอโทษ = That's alright. / No harm done. | บอกทาง = Go straight / Turn left-right",
+        "note": "ถ้ามีคนขอโทษ ให้ตอบอย่างสุภาพว่าไม่เป็นไร (That's alright. / No problem. / Never mind.) และถ้าถูกถามทาง (how to get to...) ต้องตอบด้วยการบอกทิศทาง เส้นทาง หรือจุดสังเกตที่ชัดเจน",
+        "example": "A: Could you tell me how to get to the station?\nB: Go straight and turn left at the traffic light.",
+        "tip": "ถาม 'how to get to' ต้องตอบเป็นกริยาบอกทิศทาง (Go / Walk / Turn)"
+      }
+    ],
+    "practice": {
+      "question": "A: Would you mind lending me your pen for a second?\nB: ___",
+      "choices": [
+        "Yes, I would love to.",
+        "Not at all. Here you go.",
+        "It serves you right.",
+        "Congratulations!"
+      ],
+      "answer": "Not at all. Here you go.",
+      "explain": "ถาม Would you mind...? เมื่อยินดีให้ยืมต้องตอบ Not at all. (ไม่รังเกียจเลย) แล้วส่งให้ (Here you go.)"
+    }
+  },
+  "study_grammar": {
+    "zone": "grammar",
+    "teacherName": "อ.โอ๊ค (Prof. Oak)",
+    "role": "ครูผู้สอนไวยากรณ์ — Grammar",
+    "spriteType": "tutor_grammar",
+    "title": "บทเรียนที่ 2: Grammar (ไวยากรณ์)",
+    "intro": "สวัสดี! ในป่าไวยากรณ์ มอนสเตอร์ชอบหลอกเรื่อง Tense, ประธาน-กริยา และบุพบท เรามาจำสูตรหลัก 5 ข้อนี้ให้ขึ้นใจก่อนไปลุยกันเถอะ",
+    "slides": [
+      {
+        "title": "1. Past Simple Tense (อดีตกาล)",
+        "keyword": "yesterday, last..., ...ago, in 1999",
+        "formula": "S + V.2  (เช่น go → went, buy → bought)",
+        "note": "เมื่อเห็นคำบอกเวลาที่จบลงไปแล้วในอดีต กริยาแท้ต้องเปลี่ยนเป็นช่อง 2 เสมอ (ข้อสอบ Error ID ชอบเอา V.1 มาหลอก!)",
+        "example": "She went (ไม่ใช้ go) to the library yesterday with her friend.",
+        "tip": "เจอ yesterday / last / ago → สแกนหากริยาแล้วเช็กว่าเป็น V.2 หรือยัง!"
+      },
+      {
+        "title": "2. Subject-Verb Agreement (Each of)",
+        "keyword": "Each of / Every one of / Neither of / One of",
+        "formula": "Each of + N.พหูพจน์ + V.เอกพจน์ (is / was / has / V.s)",
+        "note": "หลังคำว่า of มักเป็นคำนามพหูพจน์ (students) เพื่อหลอกตา แต่ประธานตัวจริงอยู่หน้า of คือ Each ซึ่งถือเป็นเอกพจน์ กริยาจึงต้องเป็นเอกพจน์",
+        "example": "Each of the students has (ไม่ใช้ have) to finish the quest.",
+        "tip": "ขีดฆ่าส่วน 'of + N.' ในใจ แล้วผันกริยาตามคำหน้าสุด"
+      },
+      {
+        "title": "3. Prepositions of Time (in / on / at)",
+        "keyword": "เวลาเป๊ะ / วัน-วันที่ / เดือน-ปี-ฤดู",
+        "formula": "at + เวลา • on + วัน/วันที่ • in + เดือน/ปี/ช่วงเวลา",
+        "note": "ไล่จากหน่วยเล็กไปใหญ่: at ใช้กับเวลาเฉพาะเจาะจง (9:00 a.m., noon, midnight), on ใช้กับวันและวันที่ (Monday, Monday morning, July 4th), in ใช้กับเดือน/ปี/ฤดู (June, 2026, winter)",
+        "example": "The exam begins at 9:00 a.m. on Monday morning in July.",
+        "tip": "ท่องสูตร: แอทเวลา ออนวัน อินเดือนปี!"
+      },
+      {
+        "title": "4. If-Clause Type 3 (สมมติอดีต)",
+        "keyword": "last night / yesterday + would have + V.3",
+        "formula": "If + S + had + V.3, S + would have + V.3",
+        "note": "ใช้พูดถึงเรื่องในอดีตที่แก้ไขไม่ได้แล้ว สังเกตคู่กริยา: ฝั่ง If ใช้ Past Perfect (had + V.3) คู่กับฝั่งผลลัพธ์ (would have + V.3)",
+        "example": "If I had had more time last night, I would have reviewed every rule.",
+        "tip": "had ตัวแรกเป็นกริยาช่วย ส่วน had ตัวที่สองคือ V.3 ของ have (มี)"
+      },
+      {
+        "title": "5. Passive Voice (ถูกกระทำในอดีต)",
+        "keyword": "by + ผู้กระทำ, ...ago / ประธานทำเองไม่ได้",
+        "formula": "Past Passive: S + was/were + V.3",
+        "note": "เช็กว่าประธานเป็น 'ผู้กระทำ' หรือ 'ผู้ถูกกระทำ' เช่น ห้องสมุดหรือสะพานสร้างตัวเองไม่ได้ จึงต้องใช้ Passive Voice (be + V.3) และถ้าเป็นอดีตใช้ was/were",
+        "example": "This ancient tower was built by a wise scholar 200 years ago.",
+        "tip": "ประธานเป็นสิ่งของ + มี by / ago → มองหา was/were + V.3 ทันที"
+      }
+    ],
+    "practice": {
+      "question": "Each of the players ___ ready for the match at 8:00 a.m. ___ Sunday.",
+      "choices": [
+        "are / in",
+        "is / on",
+        "are / on",
+        "is / at"
+      ],
+      "answer": "is / on",
+      "explain": "Each of ตามด้วยกริยาเอกพจน์ (is) และ Sunday เป็นชื่อวันจึงใช้ on"
+    }
+  },
+  "study_reading": {
+    "zone": "reading",
+    "teacherName": "อ.คลาร่า (Prof. Clara)",
+    "role": "ครูผู้สอนการอ่าน — Reading",
+    "spriteType": "tutor_reading",
+    "title": "บทเรียนที่ 3: Reading (การอ่านจับใจความ)",
+    "intro": "ไม่ต้องแปลออกทุกคำก็ทำ Reading ได้คะแนนเต็ม! เรามาเรียนรู้เทคนิค 5 อย่างที่ใช้ได้กับทุกบทความในหอสมุดโบราณกันค่ะ",
+    "slides": [
+      {
+        "title": "1. หาใจความสำคัญ (Main Idea)",
+        "keyword": "main idea, mostly about, best title",
+        "formula": "Topic Sentence (ประโยคแรก/ท้าย) + คำที่พูดซ้ำบ่อย",
+        "note": "โจทย์ Main Idea มักถามภาพรวมของย่อหน้า ให้อ่านประโยคแรกและประโยคสุดท้ายก่อน ตัวเลือกที่ถูกต้องต้อง 'ครอบคลุมทั้งย่อหน้า' ไม่แคบเกินไปและไม่หลุดประเด็น",
+        "example": "\"Regular breaks boost memory retention. Studying in 25-minute blocks helps students recall facts better.\"\n→ Main Idea: การพักเป็นระยะช่วยให้จำได้ดีขึ้น",
+        "tip": "ระวังตัวเลือกที่มีคำสุดโต่ง เช่น only, never, always, cannot"
+      },
+      {
+        "title": "2. เดาคำศัพท์จากบริบท (Vocab in Context)",
+        "keyword": "closest meaning, means, synonym",
+        "formula": "อ่านประโยคหน้า-หลังคำศัพท์เพื่อหาคำใบ้ (Context Clue)",
+        "note": "แม้ไม่รู้จักคำศัพท์เป้าหมาย ให้สังเกตคำรอบ ๆ เช่น คำเชื่อมขัดแย้ง (although/but) หรือคำบรรยายสภาพแวดล้อม เพื่อเดาความหมายในเชิงบวกหรือลบ",
+        "example": "\"...remained abandoned for decades. Vines covered its walls and dust coated the telescope.\"\n→ เถาวัลย์+ฝุ่น = ถูกทิ้งร้าง (Left empty and unused)",
+        "tip": "ลองเอาคำตอบไปแทนที่คำเดิมในประโยคแล้วอ่านดูว่าเนียนไหม"
+      },
+      {
+        "title": "3. สแกนรายละเอียดและเงื่อนไข (Scanning)",
+        "keyword": "unless = ถ้าไม่... (เงื่อนไขยกเว้น)",
+        "formula": "จับ Keyword จากโจทย์ → กวาดตาหาคำนั้นในบทความ",
+        "note": "คำถามถามข้อเท็จจริงเฉพาะจุด (เช่น หลีกเลี่ยงค่าปรับได้อย่างไร) ไม่ต้องอ่านซ้ำทั้งหมด ให้สแกนหาคำเชื่อมเงื่อนไขอย่าง unless, except, before, within",
+        "example": "\"A late fee applies unless the borrower renews online before the due date.\"\n→ เลี่ยงค่าปรับได้โดยต่ออายุออนไลน์ก่อนครบกำหนด",
+        "tip": "จำแม่น ๆ: unless = if...not (ยกเว้นถ้า / ถ้าไม่)"
+      },
+      {
+        "title": "4. หาคำอ้างอิง (Pronoun Reference)",
+        "keyword": "this / it / they / these + คำนาม refers to",
+        "formula": "ย้อนกลับไปอ่านประโยคก่อนหน้า 1 ประโยคเสมอ",
+        "note": "คำสรรพนามอย่าง this habit หรือ it จะอ้างถึงสิ่งที่ผู้เขียนเพิ่งเล่าจบไปในประโยคข้างหน้า ให้เช็กพจน์ (เอกพจน์/พหูพจน์) และความหมายให้สอดคล้องกัน",
+        "example": "\"Whenever she hears a new idiom, she writes it down with an example. Because of this habit...\"\n→ this habit = การจดสำนวนใหม่พร้อมตัวอย่างประโยค",
+        "tip": "คำตอบอยู่ก่อนหน้าคำว่า this/it เสมอ ไม่เคยอยู่ข้างหลัง"
+      },
+      {
+        "title": "5. การอนุมาน (Inference)",
+        "keyword": "infer, imply, conclude, suggest",
+        "formula": "หลักฐานในบทความ + ตรรกะ (ห้ามมโนเกินเรื่อง!)",
+        "note": "Inference คือข้อสรุปที่บทความ 'ไม่ได้บอกตรง ๆ' แต่มีหลักฐานชัดเจนให้สรุปได้ เช่น ตัวละครยิ้มและเตรียมของสำรองครบ → สรุปได้ว่าใจเย็นและเตรียมพร้อมมาดี",
+        "example": "\"Though the forest was dark, Leo smiled and packed extra oil and a map.\"\n→ Leo เป็นคนใจเย็นและเตรียมพร้อม (well-prepared and calm)",
+        "tip": "ทุกตัวเลือกที่เดาเลยหลักฐานในเรื่อง ให้ตัดทิ้งทันที"
+      }
+    ],
+    "practice": {
+      "question": "Passage: \"Tickets are non-refundable unless the event is canceled by the organizer.\"\nWhen can you get a refund?",
+      "choices": [
+        "Whenever you change your mind",
+        "If the organizer cancels the event",
+        "Only 14 days after the event",
+        "You can never get a refund under any condition"
+      ],
+      "answer": "If the organizer cancels the event",
+      "explain": "unless = ยกเว้นถ้า → ปกติคืนเงินไม่ได้ ยกเว้นถ้าผู้จัดงานยกเลิกงานเอง"
+    }
+  },
+  "study_writing": {
+    "zone": "writing",
+    "teacherName": "อ.ลีโอ (Prof. Leo)",
+    "role": "ครูผู้สอนการเขียน — Writing",
+    "spriteType": "tutor_writing",
+    "title": "บทเรียนที่ 4: Writing (โครงสร้างและการเขียน)",
+    "intro": "ก่อนข้ามสะพานขาดไปปราบบอส Syntax Dragon เราต้องซ่อมสะพานด้วยทักษะการเชื่อมประโยคและการเรียงโครงสร้างที่ถูกต้องครับ!",
+    "slides": [
+      {
+        "title": "1. คำเชื่อมขัดแย้ง (Although vs Despite)",
+        "keyword": "ใจความสวนทางกัน (ถึงแม้ว่า... แต่...)",
+        "formula": "Although / Even though + S + V  |  Despite / In spite of + N./V.ing",
+        "note": "ทั้งคู่แปลว่า 'ถึงแม้ว่า' เหมือนกัน แต่โครงสร้างต่างกัน! ถ้าหลังช่องว่างมี 'ประธาน + กริยา' ต้องใช้ Although ส่วนถ้าเป็นกลุ่มคำนามหรือ V.ing ให้ใช้ Despite",
+        "example": "✓ Although it was raining, they crossed safely.\n✓ Despite the heavy rain, they crossed safely.",
+        "tip": "เช็กหลังช่องว่างทันที: เจอ S + V → Although!"
+      },
+      {
+        "title": "2. ตำแหน่ง Adverb of Frequency",
+        "keyword": "always, usually, often, sometimes, never",
+        "formula": "S + V.ช่วย (have/can/will) + [Adv] + V.แท้  |  S + [Adv] + V.แท้",
+        "note": "คำบอกความถี่อย่าง never หรือ always จะวาง 'หลังกริยาช่วย/Verb to be' แต่ 'หน้ากริยาแท้' เสมอ เพื่อให้ประโยคเรียงลำดับ (Word Order) ได้ถูกต้อง",
+        "example": "✓ I have never seen such a tall tower.\n✗ I never seen have such a tall tower.",
+        "tip": "คั่นกลางระหว่าง have กับ V.3: S + have + never + V.3"
+      },
+      {
+        "title": "3. โครงสร้างคู่ขนาน (Parallel Structure)",
+        "keyword": "A, B, and C  (เชื่อมด้วย and / or / but)",
+        "formula": "รูปคำต้องเหมือนกันทั้งหมด: V.1, V.1, and V.1",
+        "note": "รายการที่เชื่อมด้วย and/or/but ต้องอยู่ในรูปไวยากรณ์เดียวกันเสมอ เช่น ถ้ารายการแรกและที่สองเป็นกริยาช่อง 1 รายการที่สามก็ต้องเป็นกริยาช่อง 1 ด้วย",
+        "example": "✓ You should read carefully, practice daily, and sleep early.\n✗ ...practice daily, and sleeping early.",
+        "tip": "มองหาคำว่า and / or แล้วเทียบหน้า-หลังให้รูปคำเหมือนกันเป๊ะ"
+      },
+      {
+        "title": "4. คำเชื่อมระหว่างประโยค (Transition Words)",
+        "keyword": "; ___ , (หลัง semicolon ตามด้วย comma)",
+        "formula": "therefore = ดังนั้น (เหตุ→ผล) | however = อย่างไรก็ตาม (ขัดแย้ง)",
+        "note": "เมื่อเชื่อม 2 ประโยคสมบูรณ์ด้วยเครื่องหมาย ';' ต้องเลือกคำเชื่อมให้ตรงความสัมพันธ์: therefore (เหตุ→ผล), however (ขัดแย้ง), otherwise (มิฉะนั้น), meanwhile (ในขณะเดียวกัน)",
+        "example": "She studied every evening; therefore, her score improved dramatically.",
+        "tip": "ดูว่าประโยคหลังเป็น 'ผลลัพธ์' หรือ 'สวนทาง' กับประโยคหน้า"
+      },
+      {
+        "title": "5. Not only ... but also ...",
+        "keyword": "Not only + ... + but (S) also + ...",
+        "formula": "เชื่อม Tense & รูปคำเดียวกันทั้งสองฝั่ง: solved ↔ repaired",
+        "note": "โครงสร้างคู่ 'ไม่เพียงแค่... แต่ยัง...' ต้องใช้ Tense และชนิดของคำขนานกันทั้งสองฝั่ง ถ้าฝั่งหน้าเป็น Past Simple (did solve) ฝั่งหลังก็ต้องเป็น V.2 (repaired) เช่นกัน!",
+        "example": "✓ Not only did the hero solve the puzzle, but she also repaired the bridge.\n✗ ...but she also repairing the bridge.",
+        "tip": "ระวังบอส! อย่าเผลอใส่ V.ing หลัง but she also เมื่อประโยคหน้าเป็นอดีต"
+      }
+    ],
+    "practice": {
+      "question": "___ she was tired, she stayed up to finish her essay, proofread it, and ___ it.",
+      "choices": [
+        "Despite / submitting",
+        "Although / submit",
+        "Although / submitted",
+        "Therefore / submit"
+      ],
+      "answer": "Although / submit",
+      "explain": "หลังช่องว่างแรกเป็นประโยค (she was tired) จึงใช้ Although และช่องว่างหลังต้องขนานกับ finish, proofread (V.1) จึงใช้ submit"
+    }
+  }
+}
