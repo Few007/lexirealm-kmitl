@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toSVG } from "../lib/qr";
 import { MODE } from "../lib/syncService";
 import { PixelSprites } from "../lib/sprites";
+import { LESSON_SUMMARIES } from "../data/tutorials";
 
 const ZONES = [
   { id: "function", label: "🏕️ Func", color: "border-amber-400" },
@@ -237,12 +238,61 @@ export function QuestionDialog({ question, answered, result, roomId, onAnswer, o
   );
 }
 
+function LessonTable({ section }) {
+  return (
+    <div className="overflow-x-auto rounded border border-amber-200/30">
+      <table className="w-full min-w-[640px] border-collapse text-left text-xs leading-5">
+        <thead>
+          <tr className="bg-amber-950/80 text-amber-100">
+            {section.columns.map((column) => (
+              <th className="border-b border-amber-200/30 px-3 py-2" key={column}>{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {section.rows.map((row, rowIndex) => (
+            <tr className={rowIndex % 2 ? "bg-white/[0.03]" : "bg-white/[0.07]"} key={`${row[0]}-${rowIndex}`}>
+              {row.map((cell, columnIndex) => (
+                <td className="border-b border-white/10 px-3 py-2 align-top text-slate-100" key={`${columnIndex}-${cell}`}>
+                  {columnIndex === 0 || (section.columns[columnIndex] || "").includes("โครงสร้าง") ? (
+                    <span className={`rounded px-1.5 py-0.5 ${columnIndex === 0 ? "bg-violet-700/70 text-violet-100" : "bg-sky-700/70 text-sky-100"}`}>{cell}</span>
+                  ) : cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LessonCards({ section }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {section.cards.map((card) => (
+        <article className="border border-amber-300/40 bg-[#1d1630]/80 p-3" key={card.title}>
+          <h4 className="mb-1.5 inline-block rounded bg-amber-300 px-2 py-0.5 text-xs font-bold text-amber-950">{card.title}</h4>
+          <p className="text-sm leading-6 text-slate-100">{card.body}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function TutorialDialog({ tutorial, open, completed, onComplete, onClose }) {
   const [step, setStep] = useState(0);
+  const [viewTab, setViewTab] = useState("summary");
+  const [summarySectionIndex, setSummarySectionIndex] = useState(0);
   useEffect(() => {
     setStep(0);
+    setViewTab("summary");
+    setSummarySectionIndex(0);
   }, [tutorial?.zone, open]);
   if (!open || !tutorial) return null;
+  const summary = LESSON_SUMMARIES[tutorial.zone];
+  const sections = summary?.sections || [];
+  const activeSection = sections[summarySectionIndex] || sections[0];
   const highlightedPrompt = String(tutorial.prompt).split(tutorial.highlight).map((part, index, parts) => (
     <span key={`${part}-${index}`}>
       {part}
@@ -254,48 +304,98 @@ export function TutorialDialog({ tutorial, open, completed, onComplete, onClose 
 
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#090610]/85 p-3 backdrop-blur-sm">
-      <PixelPanel className="w-full max-w-xl p-5">
-        <div className="flex items-start justify-between gap-3">
+      <PixelPanel className="w-full max-w-3xl overflow-hidden p-0">
+        <div className="flex items-start justify-between gap-3 border-b border-amber-200/20 px-5 pt-4">
           <div>
             <p className="text-xs font-bold text-amber-300">ไม่นับคะแนน · ไม่บันทึกข้อผิด</p>
             <h2 className="mt-1 text-lg font-bold text-amber-100">{tutorial.title}</h2>
           </div>
           <button className="game-button" onClick={onClose} type="button">✕</button>
         </div>
-        <div className="mt-4 rounded border border-violet-300/50 bg-violet-950/50 p-3 leading-7 text-white">
-          {step >= 1 ? highlightedPrompt : tutorial.prompt}
+        <div className="flex flex-wrap gap-2 border-b border-amber-200/20 bg-[#100b1d] px-5 py-3">
+          <button
+            className={`rounded-full border px-3 py-2 text-sm font-bold ${viewTab === "summary" ? "border-amber-300 bg-amber-300 text-amber-950" : "border-amber-200/40 bg-white/5 text-amber-100"}`}
+            onClick={() => setViewTab("summary")}
+            type="button"
+          >
+            📖 อ่านสรุปบทเรียน
+          </button>
+          <button
+            className={`rounded-full border px-3 py-2 text-sm font-bold ${viewTab === "thinking" ? "border-sky-300 bg-sky-300 text-sky-950" : "border-sky-200/40 bg-white/5 text-sky-100"}`}
+            onClick={() => setViewTab("thinking")}
+            type="button"
+          >
+            💡 ลองดูวิธีคิด
+          </button>
         </div>
-        <div className="mt-4 grid gap-2">
-          {step >= 1 && (
-            <div className="border border-amber-300/60 bg-amber-950/50 p-3 text-sm text-amber-100">
-              <strong>🔍 จับจุดสังเกต:</strong> {tutorial.highlight} — {tutorial.highlightReason}
-            </div>
-          )}
-          {step >= 2 && (
-            <div className="border border-sky-300/60 bg-sky-950/50 p-3 text-sm text-sky-100">
-              <strong>💡 กฎ:</strong> {tutorial.rule}
-            </div>
-          )}
-          {step >= 3 && (
-            <div className="border border-emerald-300/60 bg-emerald-950/50 p-3 text-sm text-emerald-100">
-              <strong>✨ เฉลย:</strong> {tutorial.answer}<br />
-              <span>{tutorial.reason}</span>
-            </div>
+        <div className="max-h-[70vh] overflow-y-auto p-5">
+          {viewTab === "summary" ? (
+            <>
+              {sections.length > 1 && (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {sections.map((section, index) => (
+                    <button
+                      className={`rounded-full border px-3 py-1.5 text-xs font-bold ${summarySectionIndex === index ? "border-violet-300 bg-violet-300 text-violet-950" : "border-violet-300/50 bg-violet-950/50 text-violet-100"}`}
+                      key={section.id}
+                      onClick={() => setSummarySectionIndex(index)}
+                      type="button"
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {activeSection && (
+                <section>
+                  {sections.length <= 1 && <h3 className="mb-3 font-bold text-amber-100">{activeSection.title}</h3>}
+                  {activeSection.type === "table" ? <LessonTable section={activeSection} /> : <LessonCards section={activeSection} />}
+                </section>
+              )}
+              <div className="mt-5 flex justify-end">
+                <button className="game-button gold" onClick={() => setViewTab("thinking")} type="button">
+                  ลองดูวิธีคิดต่อ →
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="rounded border border-violet-300/50 bg-violet-950/50 p-3 leading-7 text-white">
+                {step >= 1 ? highlightedPrompt : tutorial.prompt}
+              </div>
+              <div className="mt-4 grid gap-2">
+                {step >= 1 && (
+                  <div className="border border-amber-300/60 bg-amber-950/50 p-3 text-sm text-amber-100">
+                    <strong>🔍 จับจุดสังเกต:</strong> {tutorial.highlight} — {tutorial.highlightReason}
+                  </div>
+                )}
+                {step >= 2 && (
+                  <div className="border border-sky-300/60 bg-sky-950/50 p-3 text-sm text-sky-100">
+                    <strong>💡 กฎ:</strong> {tutorial.rule}
+                  </div>
+                )}
+                {step >= 3 && (
+                  <div className="border border-emerald-300/60 bg-emerald-950/50 p-3 text-sm text-emerald-100">
+                    <strong>✨ เฉลย:</strong> {tutorial.answer}<br />
+                    <span>{tutorial.reason}</span>
+                  </div>
+                )}
+              </div>
+              <div className="mt-5 flex flex-wrap justify-end gap-2">
+                {step < 3 && (
+                  <button className="game-button gold" onClick={() => setStep((current) => current + 1)} type="button">
+                    {step === 0 ? "1 · 🔍 จับจุดสังเกต" : step === 1 ? "2 · 💡 คิดตามกฎ" : "3 · ✨ เฉลย"}
+                  </button>
+                )}
+                {step >= 3 && (
+                  <button className="game-button gold" onClick={onComplete} type="button">
+                    เข้าใจแล้ว ลุยเลย!
+                  </button>
+                )}
+              </div>
+              {completed && <p className="mt-3 text-xs text-emerald-300">✓ เรียนแท่นนี้จบแล้ว</p>}
+            </>
           )}
         </div>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          {step < 3 && (
-            <button className="game-button gold" onClick={() => setStep((current) => current + 1)} type="button">
-              {step === 0 ? "1 · 🔍 จับจุดสังเกต" : step === 1 ? "2 · 💡 คิดตามกฎ" : "3 · ✨ เฉลย"}
-            </button>
-          )}
-          {step >= 3 && (
-            <button className="game-button gold" onClick={onComplete} type="button">
-              เข้าใจแล้ว ลุยเลย!
-            </button>
-          )}
-        </div>
-        {completed && <p className="mt-3 text-xs text-emerald-300">✓ เรียนแท่นนี้จบแล้ว</p>}
       </PixelPanel>
     </div>
   );
